@@ -124,6 +124,7 @@ namespace Api
 
             builder.Services
                 .AddMediatR(cfg => cfg
+                    .RegisterServicesFromAssembly(typeof(AutoMapperConfiguration).Assembly)
                     .RegisterServicesFromAssemblies(AppDomain.CurrentDomain.GetAssemblies())
                     .RegisterServicesFromAssembly(Assembly.GetExecutingAssembly()))
                 .AddSignalR();

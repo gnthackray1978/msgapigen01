@@ -57,6 +57,7 @@ namespace ImportAPI
                     .AddSingleton<IMSGConfigHelper>(msgConfigHelper)
                     .AddSingleton<IAzureDBHelpers>(azureHelper)
                     .AddMediatR(cfg => cfg
+                    .RegisterServicesFromAssembly(typeof(AutoMapperConfiguration).Assembly)
                     .RegisterServicesFromAssemblies(AppDomain.CurrentDomain.GetAssemblies())
                     .RegisterServicesFromAssembly(Assembly.GetExecutingAssembly()))
                     .AddTransient<Ilog, OutputHandler>()

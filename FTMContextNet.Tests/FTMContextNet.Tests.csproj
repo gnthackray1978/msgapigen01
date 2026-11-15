@@ -26,7 +26,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\FTMContextNet\FTMContextNet.csproj" />
+    <ProjectReference Include="..\Mayflower.Core\Mayflower.Core.csproj" />
   </ItemGroup>
 
 </Project>
