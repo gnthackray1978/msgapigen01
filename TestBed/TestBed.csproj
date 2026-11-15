@@ -6,6 +6,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="MSG.GoogleMapsHelpers" Version="1.1.9" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\API\Api.csproj" />
   </ItemGroup>
 

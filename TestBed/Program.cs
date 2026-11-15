@@ -1,10 +1,15 @@
 ﻿using ConfigHelper;
+using FTMContextNet;
+using GoogleMapsHelpers;
+using LoggingLib;
+using MSGSharedData.Data;
+using MSGSharedData.Data.Repositories.Helpers;
+using MSGSharedData.Data.Services;
+using MSGSharedData.Domain.Entities.NonPersistent.RequestQueries;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using MSGSharedData.Data.Services;
-using MSGSharedData.Data;
-using MSGSharedData.Domain.Entities.NonPersistent.RequestQueries;
 
 namespace TestBed
 {
@@ -33,20 +38,29 @@ namespace TestBed
         static void Main(string[] args)
         {
             var c = new MSGConfigHelper();
-            
+
             var az = new DNAContext(c.AzureDB);
-            // var msgConfigHelper = new MSGConfigHelper();
+            //// var msgConfigHelper = new MSGConfigHelper();
+          //  var l = new Log();
+            
+        //    FTMFacade fTMFacade = new FTMFacade(c, l);
 
+        //    fTMFacade.UpdatePersonLocations();
 
-            TestFtmlocsearch(az);
+            //List<string> csv = new List<string>();
 
+            using var _ = az.FTMPersonView.SaveCsvAsync("C:\\Users\\gntha\\Desktop\\genealogy\\output.csv");
 
+           // var t = EnglishHistoricCounties.FromPlaceList(list);
+            _.Wait();
 
-            Console.WriteLine("Hello World!");
+            Console.WriteLine("You are welcome!");
             Console.ReadKey();
 
 
         }
+
+       
 
         private static void TestGenerateDescendantGraph(DNAContext az)
         {
