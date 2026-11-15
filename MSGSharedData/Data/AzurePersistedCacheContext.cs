@@ -245,20 +245,23 @@ public partial class AzurePersistedCacheContext : DbContext, IPersistedCacheCont
         try
         {
             command.CommandTimeout = 300;
-            command.CommandText = "UPDATE T SET T.BirthLat = Temp.BirthLat, T.BirthLong = Temp.BirthLong, T.AltLat = Temp.AltLat, T.AltLong = Temp.AltLong FROM DNA.FTMPersonView T INNER JOIN dbo.__TempLocationUpdate Temp ON T.Id = Temp.Id;";
+            command.CommandText = "UPDATE T SET T.Lat = Temp.BirthLat, T.Lng = Temp.BirthLong, T.AltLat = Temp.AltLat, T.AltLong = Temp.AltLong FROM DNA.FTMPersonView T INNER JOIN dbo.__TempLocationUpdate Temp ON T.Id = Temp.Id;";
             command.ExecuteNonQuery();
             
         }
-        catch (Exception ex)
-        {
-            // Handle exception properly
-        }
+        //catch (Exception ex)
+        //{
+        //    // Handle exception properly
+        //    throw;
+        //}
         finally
         {
             connection.Close();
+
+            ClearTable();
         }
 
-        ClearTable();
+        
     }
 
     public void ClearTable()

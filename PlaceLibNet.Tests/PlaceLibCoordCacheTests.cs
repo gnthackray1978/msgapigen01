@@ -18,9 +18,10 @@ public class PlaceLookupCacheTests
         
         var placeLookups = new List<PlaceLookup>()
         {
-            new() { PlaceId = 0, Place = @"/Coton, Cambridgeshire|//", PlaceFormatted = @"Coton/Cambridgeshire", Lat ="1", Lng = "2"},
-            new() { PlaceId = 1, Place = @"//Beswick/Lancashire//England/1668440/0.9332857/-0.03845536", PlaceFormatted = @"Ringstead/Northamptonshire/England", Lat ="3", Lng = "4"},
-            new() { PlaceId = 2, Place = @"/Chorlton-upon-Medlock, Manchester, Lancashire, England|//", PlaceFormatted = @"ChorltonuponMedlock/Manchester/Lancashire/England", Lat ="5", Lng = "6"}
+            new() { PlaceId = 3, Place = @"/Ahorlton-upon-Medlock, Manchester, Lancashire, England|//", PlaceFormatted = @"AhorltonuponMedlock/Manchester/Lancashire/England", Lat ="5", Lng = "6"},
+            new() { PlaceId = 0, Place = @"/Irnham, Lincolnshire, England|/0.9218253/-0.008145452", PlaceFormatted = @"Irnham/Lincolnshire/England", Lat ="1", Lng = "2"},
+            new() { PlaceId = 1, Place = @"//Beswick/Lancashire//England/1668440/0.9332857/-0.03845536", PlaceFormatted = @"Bingstead/Northamptonshire/England", Lat ="3", Lng = "4"},
+            new() { PlaceId = 2, Place = @"/Dhorlton-upon-Medlock, Manchester, Lancashire, England|//", PlaceFormatted = @"DhorltonuponMedlock/Manchester/Lancashire/England", Lat ="5", Lng = "6"}
         };
 
 
@@ -32,9 +33,9 @@ public class PlaceLookupCacheTests
         
         plc.Load();
 
-        var f = plc.Search("Ringstead, Northamptonshire, England");
+        var f = plc.Search("Irnha");
 
-        f.PlaceId.Should().Be(1);
+        f.PlaceId.Should().Be(0);
     }
 
     [Fact]

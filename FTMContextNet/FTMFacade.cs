@@ -114,14 +114,18 @@ namespace FTMContextNet
 
         /// <summary>
         /// Updates Persons table with lat and longs.
-        /// </summary>
+        /// </summary>v
         public CommandResult UpdatePersonLocations()
         {
             var placeRepository = new PlaceRepository(new PlacesContext(_iMSGConfigHelper), _outputHandler);
 
-            var persistedCacheRepository = new PersistedCacheRepository(SQLitePersistedCacheContext.Create(_iMSGConfigHelper, _outputHandler), _outputHandler);
+            IAzureDBHelpers azureDBHelpers = new AzureDBHelpers(_iMSGConfigHelper.AzureDB);
 
-            var persistedImportRepository = new PersistedImportCacheRepository(SQLitePersistedCacheContext.Create(_iMSGConfigHelper, _outputHandler), _outputHandler);
+            IPersistedCacheContext persistedCacheContext = new AzurePersistedCacheContext(azureDBHelpers,_iMSGConfigHelper, _outputHandler);
+
+            var persistedCacheRepository = new PersistedCacheRepository(persistedCacheContext, _outputHandler);
+
+            var persistedImportRepository = new PersistedImportCacheRepository(persistedCacheContext, _outputHandler);
 
             var service = new UpdatePersonLocations(placeRepository, persistedCacheRepository, persistedImportRepository, _outputHandler, new Auth());
 

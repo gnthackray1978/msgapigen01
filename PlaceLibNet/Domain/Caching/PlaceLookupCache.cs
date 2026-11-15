@@ -41,6 +41,15 @@ public class PlaceLookupCache : IPlaceLookupCache
         var loc = PlaceLookups.BinarySearch(new PlaceLookup { PlaceFormatted = place }
             , Comparer<PlaceLookup>
                 .Create((s, y) => s.PlaceFormatted.CompareTo(y.PlaceFormatted)));
+        
+        int idx = 0 - loc -1;
+
+        if (loc < 0 && idx < PlaceLookups.Count)
+        {
+            PlaceLookup s = PlaceLookups[idx];
+
+            return s;
+        }
 
         return loc < 0 ? null : PlaceLookups[loc];
     }
