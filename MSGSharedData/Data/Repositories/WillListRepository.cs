@@ -84,8 +84,8 @@ namespace MSGSharedData.Data.Services
                     .WhereIf(!string.IsNullOrEmpty(searchParams.Desc), w => w.Description.ToLower().Contains(searchParams.Desc))
                     .WhereIf(!string.IsNullOrEmpty(searchParams.RefArg), w => w.Reference.ToLower().Contains(searchParams.RefArg))
                     .WhereIf(!string.IsNullOrEmpty(searchParams.Place), w => w.Place.ToLower().Contains(searchParams.Place))
-                    .WhereIf(validDates(searchParams.YearFrom, searchParams.YearTo),
-                            w => w.Year >= searchParams.YearFrom && w.Year <= searchParams.YearTo)
+                    .WhereIf(validDates(searchParams.YearStart, searchParams.YearEnd),
+                            w => w.Year >= searchParams.YearStart && w.Year <= searchParams.YearEnd)
                     .SortIf(searchParams.SortColumn, searchParams.SortOrder);
 
                 totalRecs = unpaged.Count();
@@ -160,16 +160,16 @@ namespace MSGSharedData.Data.Services
                     .WhereIf(!string.IsNullOrEmpty(searchParams.Desc), w => w.Description.ToLower().Contains(searchParams.Desc))
                     .WhereIf(!string.IsNullOrEmpty(searchParams.RefArg), w => w.Reference.ToLower().Contains(searchParams.RefArg))
                     .WhereIf(!string.IsNullOrEmpty(searchParams.Place), w => w.Place.ToLower().Contains(searchParams.Place))
-                    .WhereIf(validDates(searchParams.YearFrom, searchParams.YearTo),
-                        w => w.Year >= searchParams.YearFrom && w.Year <= searchParams.YearTo).Count();
+                    .WhereIf(validDates(searchParams.YearStart, searchParams.YearEnd),
+                        w => w.Year >= searchParams.YearStart && w.Year <= searchParams.YearEnd).Count();
 
                 var unpaged = a.NorfolkWills
                     .WhereIf(!string.IsNullOrEmpty(searchParams.Surname), w => w.Surname.ToLower().Contains(searchParams.Surname))
                     .WhereIf(!string.IsNullOrEmpty(searchParams.Desc), w => w.Description.ToLower().Contains(searchParams.Desc))
                     .WhereIf(!string.IsNullOrEmpty(searchParams.RefArg), w => w.Reference.ToLower().Contains(searchParams.RefArg))
                     .WhereIf(!string.IsNullOrEmpty(searchParams.Place), w => w.Place.ToLower().Contains(searchParams.Place))
-                    .WhereIf(validDates(searchParams.YearFrom, searchParams.YearTo),
-                            w => w.Year >= searchParams.YearFrom && w.Year <= searchParams.YearTo)
+                    .WhereIf(validDates(searchParams.YearStart, searchParams.YearEnd),
+                            w => w.Year >= searchParams.YearStart && w.Year <= searchParams.YearEnd)
                     .SortIf(searchParams.SortColumn, searchParams.SortOrder);
 
                 var paged = unpaged.Skip(searchParams.Offset).Take(searchParams.Limit).ToList();

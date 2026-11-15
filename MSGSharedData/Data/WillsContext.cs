@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using MSGSharedData.Domain.Entities.Persistent.Wills;
 
 namespace MSGSharedData.Data
@@ -9,7 +9,12 @@ namespace MSGSharedData.Data
 
         public WillsContext(string connectionString)
         {
+
+        //    connectionString = connectionString.Replace("Connection Timeout=300", "Connection Timeout=3000");
+         //   connectionString += "Connect Timeout=3000";
+
             ConnectionString = connectionString;
+            
         }
 
         public WillsContext(DbContextOptions<WillsContext> options)

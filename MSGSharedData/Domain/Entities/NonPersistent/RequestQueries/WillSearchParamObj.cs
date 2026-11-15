@@ -26,8 +26,8 @@ namespace MSGSharedData.Domain.Entities.NonPersistent.RequestQueries
         public string SortColumn { get; set; }
         public string SortOrder { get; set; }
 
-        public int YearFrom { get; set; }
-        public int YearTo { get; set; }
+        public int YearStart { get; set; }
+        public int YearEnd { get; set; }
 
     }
 }
