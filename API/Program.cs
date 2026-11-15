@@ -23,6 +23,7 @@ using QuickGed.Domain;
 using QuickGed.Services;
 using System.Reflection;
 using System;
+using System.Net;
 using FTMContextNet.Application.Mapping;
 using Api.Hub;
 using Api.Controllers;
@@ -34,12 +35,13 @@ namespace Api
     {
         public static WebApplicationBuilder RegisterServices(this WebApplicationBuilder builder)
         {
-        //    string MyAllowSpecificOrigin = "_myAllowSpecificOrigin";
-
             Serilog.Log.Information("RegisterServices");
+            
+            string hostName = Dns.GetHostName();
+            
+            Serilog.Log.Information("Running on : " + hostName);
 
-        //    var builder = WebApplication.CreateBuilder(args);
-            var msgConfigHelper = new MSGConfigHelper();
+            var msgConfigHelper = new MSGConfigHelper(hostName == "WinMayflower");
 
             var azureHelper = new AzureDBHelpers(msgConfigHelper.MSGGenDB01);
 
