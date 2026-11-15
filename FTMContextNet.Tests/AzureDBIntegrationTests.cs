@@ -135,7 +135,8 @@ namespace FTMContextNet.Tests
                 Ident = "ident",
                 ImportId = 1,
                 Location = "location",
-                Origin = "origin"
+                Origin = "origin",
+                MatchType =0
             };
 
             c.DupeEntries.Add(dupe);

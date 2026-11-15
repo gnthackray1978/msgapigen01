@@ -230,8 +230,21 @@ namespace MSGSharedData.Data.Services.Helpers
             if (origins.Count == 0)
                 return source;
 
+            if (origins.Count == 1)
+                return source.Where(w => w.Origin.Contains(origins[0]));
+
+            if (origins.Count == 2)
+                return source.Where(w => w.Origin.Contains(origins[1]) || w.Origin.Contains(origins[0]));
+
+            if (origins.Count == 3)
+                return source.Where(w => w.Origin.Contains(origins[0]) || w.Origin.Contains(origins[1]) || w.Origin.Contains(origins[2]));
+
+            if (origins.Count == 4)
+                return source.Where(w => w.Origin.Contains(origins[0]) || w.Origin.Contains(origins[1]) || w.Origin.Contains(origins[2]) || w.Origin.Contains(origins[3]));
+
             return source.Where(w => origins.Contains(w.Origin));
         }
+
 
 
         #endregion

@@ -208,6 +208,14 @@ namespace FTMContextNet.Data.Repositories.TreeAnalysis
                 var personId = pair.Key;
                 var ident = pair.Value;
                 var fpvPerson = _persistedCacheContext.FTMPersonView.First(f => f.Id == personId);
+                int matchType = 0;
+
+                if (ident.ToLower().Contains("|mat"))
+                    matchType = 2;
+
+                if (ident.ToLower().Contains("|pat"))
+                    matchType = 1;
+
 
                 var dupeEntry = new DupeEntry
                 {
@@ -221,7 +229,8 @@ namespace FTMContextNet.Data.Repositories.TreeAnalysis
                     FirstName = fpvPerson.FirstName,
                     Surname = fpvPerson.Surname,
                     UserId = userId,
-                    ImportId = fpvPerson.ImportId
+                    ImportId = fpvPerson.ImportId,
+                    MatchType = matchType
                 };
 
                 _persistedCacheContext.DupeEntries.Add(dupeEntry);

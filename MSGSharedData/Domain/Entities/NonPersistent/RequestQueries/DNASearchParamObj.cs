@@ -4,7 +4,6 @@ namespace MSGSharedData.Domain.Entities.NonPersistent.RequestQueries
 {
     public class DNASearchParamObj : ISurname, IYearRange, ISortable, Ilocation, ITesterName
     {
-        //   public MetaData Meta { get; set; } = new MetaData();
         public string Location { get; set; }
         public string Surname { get; set; }
         public int Limit { get; set; }
@@ -19,5 +18,7 @@ namespace MSGSharedData.Domain.Entities.NonPersistent.RequestQueries
         public string Origin { get; set; }
 
         public string Name { get; set; }
+        public bool IsPaternal { get; set; }
+        public bool IsMaternal { get; set; }
     }
 }

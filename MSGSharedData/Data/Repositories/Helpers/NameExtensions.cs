@@ -117,8 +117,23 @@ namespace MSGSharedData.Data.Services.Helpers
             this IQueryable<T> source,
             ISurname surname) where T : IName
         {
+
             if (!string.IsNullOrEmpty(surname.Surname))
-                return source.Where(w => EF.Functions.Like(w.Surname, surname.Surname));
+            {
+                var clauses = surname.Surname.Split(' ');
+
+                if (clauses.Length == 2)
+                {
+                    return source.Where(w =>
+                        (EF.Functions.Like(w.Surname, clauses[0]) ||
+                         EF.Functions.Like(w.Surname, clauses[1])));
+                }
+                else
+                {
+                    return source.Where(w =>EF.Functions.Like(w.Surname, surname.Surname));
+                }
+
+            }
 
             return source;
         }

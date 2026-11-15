@@ -19,6 +19,8 @@ namespace FTMContextNet.Domain.Entities.Persistent.Cache
 
         public int UserId { get; set; }
 
+        public int MatchType { get; set; }
+
         //Function to implement getHashCode
         public override int GetHashCode()
         {
@@ -36,6 +38,7 @@ namespace FTMContextNet.Domain.Entities.Persistent.Cache
                 hash = hash * 23 + Surname.GetHashCode();
                 hash = hash * 23 + ImportId.GetHashCode();
                 hash = hash * 23 + UserId.GetHashCode();
+                hash = hash * 23 + MatchType.GetHashCode();
                 return hash;
             }
         }
@@ -53,6 +56,7 @@ namespace FTMContextNet.Domain.Entities.Persistent.Cache
             if (this.Surname != other.Surname) return false;
             if (this.ImportId != other.ImportId) return false;
             if (this.UserId != other.UserId) return false;
+            if (this.MatchType != other.MatchType) return false;
 
             return true;
         }

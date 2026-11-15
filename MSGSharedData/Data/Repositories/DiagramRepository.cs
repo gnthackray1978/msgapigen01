@@ -34,6 +34,8 @@ namespace MSGSharedData.Data.Services
 
                 var person = c.FTMPersonView.FirstOrDefault(f => f.Id == searchParams.PersonId.ToSingleInt());
 
+                results.Title = "No Data";
+
                 if (person != null)
                 {
                     results.Title = person.FirstName + " " + person.Surname;
@@ -78,8 +80,7 @@ namespace MSGSharedData.Data.Services
             var results = new DiagramResults<DescendantNode>();
 
             results.Error = "";
-            results.Title = "Descendants for ID: " + searchParams.PersonId.ToString();
-
+            results.Title = "No Data";            
             results.LoginInfo = searchParams.PersonId.ToString();
 
             List<DescendantNode> gag = new List<DescendantNode>();
@@ -94,10 +95,6 @@ namespace MSGSharedData.Data.Services
                 if (person != null)
                 {
                     results.Title = person.FirstName + " " + person.Surname;
-                }
-                else
-                {
-                    results.Title = "No record found for : " + searchParams.PersonId;
                 }
 
                 var d = new DescendantGraphBuilder(a);

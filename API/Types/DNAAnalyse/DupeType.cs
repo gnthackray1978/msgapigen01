@@ -19,6 +19,8 @@ public class DupeType : ObjectType<Dupe>
         descriptor.Field(m => m.YearStart);
         descriptor.Field(m => m.YearEnd);
 
+        
+
 
     }
 }

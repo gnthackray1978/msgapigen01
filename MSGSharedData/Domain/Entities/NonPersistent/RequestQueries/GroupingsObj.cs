@@ -13,50 +13,59 @@ public class GroupingsObj : DNASearchParamObj, IHeatMapSearch
 
         Origin = Origin.Trim(',');
 
+      
+        var isNumeric = int.TryParse(Origin.Trim().Replace(",", ""), out _);
 
-        List<int> treeIds = new List<int>();
-
-        if (Origin.Contains(','))
+        if (isNumeric)
         {
-            treeIds = Origin.Split(',')
-                .Select(m =>
-                {
-                    int.TryParse(m, out int mos);
-                    return mos;
-                })
-                //.Where(m => !string.IsNullOrEmpty(m))
-                .ToList();
 
-            treeIds.RemoveAll(r => r == 0);
+            List<int> treeIds = new List<int>();
+
+            if (Origin.Contains(','))
+            {
+                treeIds = Origin.Split(',')
+                    .Select(m =>
+                    {
+                        int.TryParse(m, out int mos);
+                        return mos;
+                    })
+                    //.Where(m => !string.IsNullOrEmpty(m))
+                    .ToList();
+
+                treeIds.RemoveAll(r => r == 0);
+            }
+            else
+            {
+                if (int.TryParse(Origin, out int num))
+                    treeIds.Add(num);
+            }
+
+
+            if (Mappings != null && Mappings.Any())
+            {
+                foreach (var treeId in treeIds)
+                {
+                    foreach (var group in Mappings.Where(w => w.TreeId == treeId))
+                    {
+                        if (!results.Contains(group.TreeName))
+                            results.Add(group.TreeName);
+                    }
+                }
+            }
+
+
         }
         else
         {
-            if (int.TryParse(Origin, out int num))
-                treeIds.Add(num);
+            results = Origin.Replace(" ","").Split(",").ToList();
         }
+            //foreach (var origin in origins)
+            //{
+            //    if (!results.Contains(origin))
+            //        results.Add(origin);
+            //}
 
-
-        if (Mappings != null && Mappings.Any())
-        {
-            foreach (var treeId in treeIds)
-            {
-                foreach (var group in Mappings.Where(w => w.TreeId == treeId))
-                {
-                    if (!results.Contains(group.TreeName))
-                        results.Add(group.TreeName);
-                }
-            }
-        }
-
-
-
-        //foreach (var origin in origins)
-        //{
-        //    if (!results.Contains(origin))
-        //        results.Add(origin);
-        //}
-
-        return results;
+            return results;
     }
 
 }

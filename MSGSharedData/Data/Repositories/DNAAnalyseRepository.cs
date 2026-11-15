@@ -1,9 +1,12 @@
 ﻿using ConfigHelper;
+using FTMContextNet.Domain.Entities.Persistent.Cache;
+using Microsoft.EntityFrameworkCore;
 using MSGSharedData.Data.Services.Helpers;
 using MSGSharedData.Data.Services.interfaces.services;
 using MSGSharedData.Domain.Entities.NonPersistent;
 using MSGSharedData.Domain.Entities.NonPersistent.DNAAnalyse;
 using MSGSharedData.Domain.Entities.NonPersistent.RequestQueries;
+using System.Diagnostics;
 
 namespace MSGSharedData.Data.Services
 {
@@ -57,6 +60,9 @@ namespace MSGSharedData.Data.Services
             return results;
         }
 
+        
+
+
         public async Task<Results<Dupe>> DupeList(DNASearchParamObj searchParams)
         {
             var dupeList = new List<Dupe>();
@@ -68,10 +74,74 @@ namespace MSGSharedData.Data.Services
             try
             {
                 var a = new DNAContext(_imsConfigHelper.MSGGenDB01);
+                List<string> validGroups = new List<string>();
 
+                foreach (var group in a.DupeEntries.GroupBy(g => g.Ident))
+                {
+                    int validDateRange = group.Count();
+                    int validName = group.Count();
+                    int validLocation = group.Count();
+                    int invalidPaternity = 0;
+                    int invalidMaternity = 0;
+                    // look through each of the people in this group.
+                    // if any of them meet the search criteria.
+                    // if all of the criteria are true we can say the group matches
+
+                    foreach (var match in group)
+                    {
+
+                        if (match.Id == 582)
+                        {
+                            Debug.WriteLine("");
+                        }
+
+                        if (searchParams.YearEnd > 0 && searchParams.YearStart > 0)
+                        {
+                            if (match.YearStart == 0) match.YearStart = searchParams.YearStart;
+                            if (match.YearEnd == 0) match.YearEnd = searchParams.YearEnd;
+
+                            if ((searchParams.YearStart >= match.YearEnd ||
+                                  match.YearStart >= searchParams.YearEnd))
+                                validDateRange--;
+                        }
+                        
+                        if (searchParams.Surname != "")
+                        {
+                            if (!match.Surname.Contains(searchParams.Surname))
+                                validName--;
+                        }
+
+                        if (searchParams.Location != "" )
+                        {
+                            if (!match.Location.ToLower().Contains(searchParams.Location))
+                                validLocation--;
+                        }
+
+                      
+                        if (searchParams.IsMaternal)
+                        {
+                            if (match.Origin.ToLower().Contains("|pat"))
+                                invalidMaternity ++;
+                        }
+
+                        if (searchParams.IsPaternal)
+                        {
+                            if (match.Origin.ToLower().Contains("|mat"))
+                                invalidPaternity++;
+                        }
+                        
+                    }
+
+                    if ((validLocation > 0) && (validName>0) && (validDateRange>0) 
+                        && (invalidPaternity == 0) && (invalidMaternity == 0))
+                    {
+                        validGroups.Add(group.Key);
+                    }
+                }
+ 
 
                 var unpaged = a.DupeEntries
-                    .WhereIfSurname(searchParams)
+                    .Where(w=> validGroups.Contains(w.Ident))
                       .DupeSortIf(searchParams.SortColumn, searchParams.SortOrder);
 
                 totalRecs = unpaged.Count();
@@ -145,6 +215,15 @@ namespace MSGSharedData.Data.Services
                 return a ?? "";
             };
 
+            Func<string, string> getLocation = (loc) => {
+                string result = loc;
+                var parts = loc.Split(',');
+                if (parts.Length > 0)
+                    result = parts[0];
+
+                return result;
+            };
+
             int totalRecs = 0;
 
             try
@@ -202,7 +281,7 @@ namespace MSGSharedData.Data.Services
                         {
                             FirstName = person.FirstName,
                             Surname = person.Surname,
-                            TreeName = treeDictionary[person.Origin.ToSingleInt().ToString()],
+                            TreeName = person.Origin,
                             Id = person.Id,
                             YearStart = person.BirthFrom,
                             YearEnd = person.BirthTo
@@ -213,7 +292,7 @@ namespace MSGSharedData.Data.Services
                         //  blong = mergeDoubles(person.BirthLong, person.AltLong);
                         blong = person.BirthLong;
 
-                        location = person.locat;
+                        location = getLocation(person.locat);
                     }
 
 
@@ -270,6 +349,7 @@ namespace MSGSharedData.Data.Services
                 var a = new DNAContext(_imsConfigHelper.MSGGenDB01);
 
                 //new GroupingsObj(searchParams, a.TreeRecordMapGroup.ToList()).Groupings = a.TreeRecordMapGroup.ToList();
+                searchParams.SortColumn = "surname";
 
                 var treeDictionary = a.TreeRecord.ToDictionary(p => p.Id.ToString(), p => p.Name);
 
@@ -468,24 +548,38 @@ namespace MSGSharedData.Data.Services
 
         public async Task<Results<TreeRec>> TreeList(DNASearchParamObj searchParams)
         {
-            var dupeList = new List<TreeRec>();
+
             var results = new Results<TreeRec>();
-
-            int totalRecs = 0;
-
             try
             {
                 var a = new DNAContext(_imsConfigHelper.MSGGenDB01);
 
-                var unpaged = a.TreeRecord.WhereIfName(searchParams.TreeName)
+                // Use SQL-side filtering for efficiency
+                var treeIdsQuery = a.TreeRecordMapGroup
+                    .Where(w => EF.Functions.Like(w.GroupName, $"%{searchParams.TreeName}%"))
+                    .Select(s => s.TreeId);
 
-                    .TreeRecSortIf(searchParams.SortColumn, searchParams.SortOrder);
+                IQueryable<TreeRecord> unpaged;
 
-                totalRecs = unpaged.Count();
-
-                foreach (var app in unpaged.Skip(searchParams.Offset).Take(searchParams.Limit))
+                if (!a.TreeRecordMapGroup.Any(w => EF.Functions.Like(w.GroupName, $"%{searchParams.TreeName}%")))
                 {
-                    dupeList.Add(new TreeRec()
+                    unpaged = (IQueryable<TreeRecord>)a.TreeRecord
+                        .WhereIfName(searchParams.TreeName)
+                        .TreeRecSortIf(searchParams.SortColumn, searchParams.SortOrder);
+                }
+                else
+                {
+                    unpaged = (IQueryable<TreeRecord>)a.TreeRecord
+                        .Where(s => treeIdsQuery.Contains(s.Id))
+                        .TreeRecSortIf(searchParams.SortColumn, searchParams.SortOrder);
+                }
+
+                int totalRecs = await unpaged.CountAsync();
+
+                var dupeList = await unpaged
+                    .Skip(searchParams.Offset)
+                    .Take(searchParams.Limit)
+                    .Select(app => new TreeRec
                     {
                         Id = app.Id,
                         CM = app.CM,
@@ -493,23 +587,18 @@ namespace MSGSharedData.Data.Services
                         Origin = app.Origin ?? "",
                         PersonCount = app.PersonCount,
                         Name = app.Name
-                    });
-                }
+                    })
+                    .ToListAsync();
 
-
+                results.rows = dupeList;
+                results.Page = searchParams.Limit == 0 ? 0 : searchParams.Offset / searchParams.Limit;
+                results.total_pages = searchParams.Limit == 0 ? 0 : totalRecs / searchParams.Limit;
+                results.total_rows = totalRecs;
             }
             catch (Exception e)
             {
-
                 results.Error = e.Message;
             }
-
-
-
-            results.rows = dupeList;
-            results.Page = searchParams.Limit == 0 ? 0 : searchParams.Offset / searchParams.Limit;
-            results.total_pages = searchParams.Limit == 0 ? 0 : totalRecs / searchParams.Limit;
-            results.total_rows = totalRecs;
 
             return results;
         }

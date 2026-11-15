@@ -166,7 +166,8 @@ namespace MSGSharedData.Data.Services.Helpers
                 if (columnName == "origin")
                     return columnOrder == "asc" ? source.OrderBy(z => z.Origin) : source.OrderByDescending(z => z.Origin);
 
-
+                if (columnName == "personcount")
+                    return columnOrder == "asc" ? source.OrderBy(z => z.PersonCount) : source.OrderByDescending(z => z.PersonCount);
 
             }
 
