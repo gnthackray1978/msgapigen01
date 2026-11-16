@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net7.0</TargetFramework>
+    <RootNamespace>ConfigHelper</RootNamespace>
     <PackageId>MSG.ConfigHelper</PackageId>
     <Version>1.0.3</Version>
   </PropertyGroup>
