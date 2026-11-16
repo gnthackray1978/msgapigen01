@@ -1,7 +1,7 @@
 using FTMContextNet.Domain.Caching;
 using PlaceLibNet.Domain;
 
-namespace FTMContextNet.Tests;
+namespace Mayflower.Tests;
 
 public class PersonPlaceCacheCacheRepositoryTests
 {

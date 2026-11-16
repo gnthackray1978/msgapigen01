@@ -1,11 +1,11 @@
-﻿using Castle.Components.DictionaryAdapter;
+using Castle.Components.DictionaryAdapter;
 using FTMContextNet.Data;
 using LoggingLib;
 using ConfigHelper;
 using FTMContextNet.Domain.Entities.Persistent.Cache;
 using FTMContextNet.Domain.ExtensionMethods;
 
-namespace FTMContextNet.Tests
+namespace Mayflower.Tests
 {
     public class AzureDBIntegrationTests
     {

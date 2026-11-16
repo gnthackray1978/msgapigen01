@@ -7,7 +7,7 @@ using LoggingLib;
 using Moq.EntityFrameworkCore;
 using QuickGed.Types;
 
-namespace FTMContextNet.Tests
+namespace Mayflower.Tests
 {
     public class PersistedCacheRepositoryTests
     {

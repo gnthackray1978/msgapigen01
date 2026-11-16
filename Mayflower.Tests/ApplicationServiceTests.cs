@@ -14,7 +14,7 @@ using FTMContextNet.Domain.Entities.Persistent.Cache;
 using LoggingLib;
 using FTMContextNet.Data.Repositories.TreeAnalysis;
 
-namespace FTMContextNet.Tests;
+namespace Mayflower.Tests;
 
 public class ApplicationServiceTests
 {

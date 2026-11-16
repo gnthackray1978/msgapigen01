@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using MSGSharedData.Data;
 using Xunit;
 
-namespace FTMContextNet.Tests;
+namespace Mayflower.Tests;
 
 public class SharedAssemblyTests
 {
