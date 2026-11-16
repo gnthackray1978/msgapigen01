@@ -1,6 +1,8 @@
-﻿using FTMContextNet.Domain.ExtensionMethods;
+using FTMContextNet.Domain.ExtensionMethods;
 using QuickGed.Types;
 using System;
+using System.ComponentModel.DataAnnotations;
+using Microsoft.EntityFrameworkCore;
 using MSGSharedData.Data.Services.interfaces.domain;
 
 namespace FTMContextNet.Domain.Entities.Persistent.Cache
@@ -66,6 +68,24 @@ namespace FTMContextNet.Domain.Entities.Persistent.Cache
 
         public string Origin { get; set; }
 
+        [MaxLength(100)]
+        public string? SubTreeName { get; set; }
+
+        [MaxLength(100)]
+        public string? Lineage { get; set; }
+
+        [MaxLength(100)]
+        public string? SegInfo { get; set; }
+
+        [MaxLength(100)]
+        public string? Source { get; set; }
+
+        [MaxLength(100)]
+        public string? SubGroup { get; set; }
+
+        [Precision(12, 4)]
+        public decimal? CmAmount { get; set; }
+
         public bool DirectAncestor { get; set; }
 
         public int PersonId { get; set; }
@@ -115,6 +135,12 @@ namespace FTMContextNet.Domain.Entities.Persistent.Cache
                 hash = hash * 23 + RootPerson.GetHashCode();
                 hash = hash * 23 + LinkNode.GetHashCode();
                 hash = hash * 23 + UserId.GetHashCode();
+                hash = hash * 23 + (SubTreeName?.GetHashCode() ?? 0);
+                hash = hash * 23 + (Lineage?.GetHashCode() ?? 0);
+                hash = hash * 23 + (SegInfo?.GetHashCode() ?? 0);
+                hash = hash * 23 + (Source?.GetHashCode() ?? 0);
+                hash = hash * 23 + (SubGroup?.GetHashCode() ?? 0);
+                hash = hash * 23 + (CmAmount?.GetHashCode() ?? 0);
                 return hash;
             }
         }
@@ -145,6 +171,12 @@ namespace FTMContextNet.Domain.Entities.Persistent.Cache
             if (this.RootPerson != other.RootPerson) return false;
             if (this.LinkNode != other.LinkNode) return false;
             if (this.UserId != other.UserId) return false;
+            if (this.SubTreeName != other.SubTreeName) return false;
+            if (this.Lineage != other.Lineage) return false;
+            if (this.SegInfo != other.SegInfo) return false;
+            if (this.Source != other.Source) return false;
+            if (this.SubGroup != other.SubGroup) return false;
+            if (this.CmAmount != other.CmAmount) return false;
 
             return true;
         }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -134,33 +134,37 @@ public partial class AzurePersistedCacheContext : DbContext, IPersistedCacheCont
 
         foreach (var row in ftmPersonViews)
         {
-            dt.Rows.Add(row.Id,
-                row.FirstName,
-                row.Surname,
-                row.YearStart,
-                row.YearEnd,
-                row.Location,
-                row.Lat,
-                row.Lng,
-                row.AltLocationDesc,
-                row.AltLocation,
-                row.AltLat,
-                row.AltLong,
-                row.Origin.Trim(),
-                row.PersonId,
-                row.FatherId,
-                row.MotherId,
-                row.DirectAncestor,
-                row.LocationsCached,
-                row.ImportId,
-                row.RootPerson,
-                row.LinkNode,
-                
-                
-                row.UserId,
-                
-                row.LinkedLocations
-            );
+            var dataRow = dt.NewRow();
+            dataRow["Id"] = (object?)row.Id ?? DBNull.Value;
+            dataRow["FirstName"] = (object?)row.FirstName ?? DBNull.Value;
+            dataRow["Surname"] = (object?)row.Surname ?? DBNull.Value;
+            dataRow["YearStart"] = (object?)row.YearStart ?? DBNull.Value;
+            dataRow["YearEnd"] = (object?)row.YearEnd ?? DBNull.Value;
+            dataRow["Location"] = (object?)row.Location ?? DBNull.Value;
+            dataRow["Lat"] = (object?)row.Lat ?? DBNull.Value;
+            dataRow["Lng"] = (object?)row.Lng ?? DBNull.Value;
+            dataRow["AltLocationDesc"] = (object?)row.AltLocationDesc ?? DBNull.Value;
+            dataRow["AltLocation"] = (object?)row.AltLocation ?? DBNull.Value;
+            dataRow["AltLat"] = (object?)row.AltLat ?? DBNull.Value;
+            dataRow["AltLong"] = (object?)row.AltLong ?? DBNull.Value;
+            dataRow["Origin"] = (object?)row.Origin.Trim() ?? DBNull.Value;
+            dataRow["PersonId"] = (object?)row.PersonId ?? DBNull.Value;
+            dataRow["FatherId"] = (object?)row.FatherId ?? DBNull.Value;
+            dataRow["MotherId"] = (object?)row.MotherId ?? DBNull.Value;
+            dataRow["DirectAncestor"] = (object?)row.DirectAncestor ?? DBNull.Value;
+            dataRow["LocationsCached"] = (object?)row.LocationsCached ?? DBNull.Value;
+            dataRow["ImportId"] = (object?)row.ImportId ?? DBNull.Value;
+            dataRow["RootPerson"] = (object?)row.RootPerson ?? DBNull.Value;
+            dataRow["LinkNode"] = (object?)row.LinkNode ?? DBNull.Value;
+            dataRow["UserId"] = (object?)row.UserId ?? DBNull.Value;
+            dataRow["LinkedLocations"] = (object?)row.LinkedLocations ?? DBNull.Value;
+            dataRow["SubTreeName"] = (object?)row.SubTreeName ?? DBNull.Value;
+            dataRow["Lineage"] = (object?)row.Lineage ?? DBNull.Value;
+            dataRow["SegInfo"] = (object?)row.SegInfo ?? DBNull.Value;
+            dataRow["Source"] = (object?)row.Source ?? DBNull.Value;
+            dataRow["SubGroup"] = (object?)row.SubGroup ?? DBNull.Value;
+            dataRow["CmAmount"] = (object?)row.CmAmount ?? DBNull.Value;
+            dt.Rows.Add(dataRow);
             
         }
 
@@ -171,6 +175,12 @@ public partial class AzurePersistedCacheContext : DbContext, IPersistedCacheCont
         copy.BulkCopyTimeout = 600;
         copy.ColumnMappings.Add("Id", "ID");
         copy.ColumnMappings.Add("FirstName", "FirstName");
+        copy.ColumnMappings.Add("SubTreeName", "SubTreeName");
+        copy.ColumnMappings.Add("Lineage", "Lineage");
+        copy.ColumnMappings.Add("SegInfo", "SegInfo");
+        copy.ColumnMappings.Add("Source", "Source");
+        copy.ColumnMappings.Add("SubGroup", "SubGroup");
+        copy.ColumnMappings.Add("CmAmount", "CmAmount");
         copy.ColumnMappings.Add("Surname", "Surname");
         copy.ColumnMappings.Add("YearStart", "YearStart");
         copy.ColumnMappings.Add("YearEnd", "YearEnd");

@@ -22,6 +22,7 @@ using QuickGed.Services;
 using System.Reflection;
 using FTMContextNet.Application.Mapping;
 using ImportAPI.Hub;
+using MSGSharedData.Data.Imports;
 
 namespace ImportAPI
 {
@@ -80,6 +81,7 @@ namespace ImportAPI
 
             //PersistedImportCacheRepository
             builder.Services.AddControllers();
+            builder.Services.AddTransient<PersonCsvImporter>();
 
             return builder;
         }

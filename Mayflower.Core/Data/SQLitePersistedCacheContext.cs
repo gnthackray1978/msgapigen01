@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data.SQLite;
 using System.Linq;
@@ -164,8 +164,8 @@ namespace FTMContextNet.Data
             using var connection = new SqliteConnection(connectionString);
 
             var command = connection.CreateCommand();
-            command.CommandText = "INSERT INTO FTMPersonView(Id, FirstName, Surname, BirthFrom, BirthTo, Location, BirthLat, BirthLong, AltLocationDesc, AltLocation, AltLat, AltLong, Origin, PersonId, LinkedLocations, FatherId, MotherId, LocationsCached, ImportId, DirectAncestor, RootPerson,LinkNode, UserId)" +
-                                  " VALUES ($Id, $FirstName, $Surname, $BirthFrom, $BirthTo, $Location, $BirthLat, $BirthLong, $AltLocationDesc, $AltLocation, $AltLat, $AltLong, $Origin, $PersonId, $LinkedLocations, $FatherId, $MotherId, $LocationsCached, $ImportId, $DirectAncestor, $RootPerson,$LinkNode, $UserId);";
+            command.CommandText = "INSERT INTO FTMPersonView(Id, FirstName, Surname, BirthFrom, BirthTo, Location, BirthLat, BirthLong, AltLocationDesc, AltLocation, AltLat, AltLong, Origin, PersonId, LinkedLocations, FatherId, MotherId, LocationsCached, ImportId, DirectAncestor, RootPerson,LinkNode, UserId, SubTreeName, Lineage, SegInfo, Source, SubGroup, CmAmount)" +
+                                  " VALUES ($Id, $FirstName, $Surname, $BirthFrom, $BirthTo, $Location, $BirthLat, $BirthLong, $AltLocationDesc, $AltLocation, $AltLat, $AltLong, $Origin, $PersonId, $LinkedLocations, $FatherId, $MotherId, $LocationsCached, $ImportId, $DirectAncestor, $RootPerson,$LinkNode, $UserId, $SubTreeName, $Lineage, $SegInfo, $Source, $SubGroup, $CmAmount);";
 
             command.Parameters.Add("$Id", SqliteType.Integer);
             command.Parameters.Add("$FirstName",SqliteType.Text);
@@ -190,6 +190,12 @@ namespace FTMContextNet.Data
             command.Parameters.Add("$RootPerson", SqliteType.Integer);
             command.Parameters.Add("$LinkNode", SqliteType.Integer);
             command.Parameters.Add("$UserId", SqliteType.Integer);
+            command.Parameters.Add("$SubTreeName", SqliteType.Text);
+            command.Parameters.Add("$Lineage", SqliteType.Text);
+            command.Parameters.Add("$SegInfo", SqliteType.Text);
+            command.Parameters.Add("$Source", SqliteType.Text);
+            command.Parameters.Add("$SubGroup", SqliteType.Text);
+            command.Parameters.Add("$CmAmount", SqliteType.Real);
 
             connection.Open();
 
@@ -236,6 +242,12 @@ namespace FTMContextNet.Data
                 command.Parameters["$RootPerson"].Value = row.RootPerson;
                 command.Parameters["$LinkNode"].Value = row.LinkNode;
                 command.Parameters["$UserId"].Value = row.UserId;
+                command.Parameters["$SubTreeName"].Value = (object?)row.SubTreeName ?? DBNull.Value;
+                command.Parameters["$Lineage"].Value = (object?)row.Lineage ?? DBNull.Value;
+                command.Parameters["$SegInfo"].Value = (object?)row.SegInfo ?? DBNull.Value;
+                command.Parameters["$Source"].Value = (object?)row.Source ?? DBNull.Value;
+                command.Parameters["$SubGroup"].Value = (object?)row.SubGroup ?? DBNull.Value;
+                command.Parameters["$CmAmount"].Value = (object?)row.CmAmount ?? DBNull.Value;
                 command.ExecuteNonQuery();
 
                 if(counter % 500 == 0)

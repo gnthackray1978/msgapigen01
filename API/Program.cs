@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using MSGSharedData.Data.Services;
+using MSGSharedData.Data.Imports;
 using MSGSharedData.Data.Services.interfaces.services;
 using AutoMapper;
 using FTMContextNet.Data.Repositories.GedImports;
@@ -134,6 +135,7 @@ namespace Api
 
             //PersistedImportCacheRepository
             builder.Services.AddControllers();
+            builder.Services.AddTransient<PersonCsvImporter>();
 
             return builder;
         }
