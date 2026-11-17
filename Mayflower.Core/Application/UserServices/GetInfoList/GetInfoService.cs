@@ -3,7 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using LoggingLib;
 using FTMContextNet.Application.Models.Read;
-using AutoMapper;
+using FTMContextNet.Application.Mapping;
 using MSGIdent;
 using MediatR;
 using FTMContextNet.Data.Repositories.TreeAnalysis;
@@ -14,11 +14,11 @@ namespace FTMContextNet.Application.UserServices.GetInfoList
     {
         private readonly Ilog _iLog;
         private readonly IPersistedCacheRepository _persistedCacheRepository;
-        private readonly IMapper _iMapper;
+        private readonly IReadModelMapper _iMapper;
         private readonly IAuth _auth;
 
         public GetInfoService(IPersistedCacheRepository persistedCacheRepository,
-            Ilog outputHandlerp, IMapper iMapper, IAuth auth)
+            Ilog outputHandlerp, IReadModelMapper iMapper, IAuth auth)
         {
             _iLog = outputHandlerp;
             _persistedCacheRepository = persistedCacheRepository;
@@ -33,7 +33,7 @@ namespace FTMContextNet.Application.UserServices.GetInfoList
 
             var infoModal = new InfoModel();
 
-             await Task.Run(()=> infoModal = _iMapper.Map<InfoModel>(_persistedCacheRepository.GetInfo(_auth.GetUser())), cancellationToken);
+             await Task.Run(()=> infoModal = _iMapper.Map(_persistedCacheRepository.GetInfo(_auth.GetUser())), cancellationToken);
            
             return infoModal;
         }

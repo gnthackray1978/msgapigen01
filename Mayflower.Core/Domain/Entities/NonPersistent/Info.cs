@@ -22,6 +22,6 @@ namespace FTMContextNet.Domain.Entities.NonPersistent
 
         public int MarriagesCount { get; set; }
 
-        public List<string> Results { get; set; }
+        public List<string> Results { get; set; } = new();
     }
 }

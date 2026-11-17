@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
+using FTMContextNet.Application.Mapping;
 using Geocoder;
 using GoogleMapsGeocoding;
 using GoogleMapsGeocoding.Common;
@@ -25,12 +25,12 @@ namespace Mayflower.Core.Application.UserServices.UpdatePlaceGeoData
     {
         private readonly Ilog _iLog;
         private readonly IPlaceRepository _placeRepository;
-        private readonly IMapper _iMapper;
+        private readonly IReadModelMapper _iMapper;
         private readonly IAuth _auth;
         private readonly IGeocoder _geocoder;
 
         public UpdatePlaceGeoData(IPlaceRepository placeRepository, IGeocoder geocoder,
-            Ilog iLog, IMapper iMapper, IAuth auth)
+            Ilog iLog, IReadModelMapper iMapper, IAuth auth)
         {
             _iLog = iLog;
             _placeRepository = placeRepository;

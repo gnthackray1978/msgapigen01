@@ -1,5 +1,5 @@
 using LoggingLib;
-using AutoMapper;
+using FTMContextNet.Application.Mapping;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -14,9 +14,9 @@ namespace Mayflower.Core.Application.UserServices.GetPlacesNotGeoCodedService
     {
         private readonly Ilog _outputHandler;
         private readonly IPlaceRepository _placeRepository;
-        private readonly IMapper _iMapper;
+        private readonly IReadModelMapper _iMapper;
 
-        public GetPlacesNotGeoCodedService(IPlaceRepository placeRepository, Ilog outputHandler, IMapper iMapper)
+        public GetPlacesNotGeoCodedService(IPlaceRepository placeRepository, Ilog outputHandler, IReadModelMapper iMapper)
         {
             _outputHandler = outputHandler;
             _placeRepository = placeRepository;
@@ -29,7 +29,7 @@ namespace Mayflower.Core.Application.UserServices.GetPlacesNotGeoCodedService
 
             await Task.Run(() =>
             {
-                tp = _iMapper.Map<IEnumerable<PlaceModel>>(_placeRepository
+                tp = _iMapper.Map(_placeRepository
                     .GetUnknownPlacesIgnoreSearchedAlready().Take(request.Amount));
             }, cancellationToken);
 

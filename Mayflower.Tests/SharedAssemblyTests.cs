@@ -17,7 +17,7 @@ public class SharedAssemblyTests
     {
         var assembly = typeof(DNAContext).Assembly;
         Assert.Equal(assembly, typeof(FTMFacade).Assembly);
-        Assert.Equal(assembly, typeof(AutoMapperConfiguration).Assembly);
+        Assert.Equal(assembly, typeof(ReadModelMapper).Assembly);
         Assert.Equal(assembly, typeof(CreateImport).Assembly);
         Assert.Equal(assembly, typeof(PlaceRepository).Assembly);
         Assert.Equal(assembly, typeof(UpdatePlaceGeoData).Assembly);

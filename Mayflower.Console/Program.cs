@@ -18,8 +18,9 @@ using System.Threading.Tasks;
 
 namespace TestBed
 {
-    public class config : IMSGConfigHelper
+    public class ConsoleConfig : IMSGConfigHelper
     {
+        public string GeoCodeAPIKey { get; set; }
         public string AzureDB { get; set; }
         public string ClientURLs { get; set; }
         public string AuthServerUrl { get; set; }
@@ -113,7 +114,7 @@ namespace TestBed
 
         private async static void TestFTMLatLngList(DNAContext az)
         {
-            var c = new config() { };
+            var c = new ConsoleConfig() { };
 
 
             var b = new DNAAnalyseRepository(c);
@@ -143,7 +144,7 @@ namespace TestBed
 
         private async static void TestFtmlocsearch(DNAContext az)
         {
-            var c = new config() { };
+            var c = new ConsoleConfig() { };
 
 
             var b = new DNAAnalyseRepository(c);

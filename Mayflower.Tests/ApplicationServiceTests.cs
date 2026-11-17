@@ -1,4 +1,3 @@
-using AutoMapper;
 using FTMContextNet.Application.Mapping;
 using FTMContextNet.Application.UserServices.CreateDuplicateList;
 using FTMContextNet.Application.UserServices.GetGedList;
@@ -32,7 +31,7 @@ public class ApplicationServiceTests
     }
 
     [Fact]
-    public void CreateDupes_CorrectDupes2_WhenServiceCalled()
+    public async Task CreateDupes_CorrectDupes2_WhenServiceCalled()
     {
 
         this._mockPersistedCacheRepository
@@ -57,7 +56,7 @@ public class ApplicationServiceTests
         // this._mockPersistedCacheRepository
         //      .Setup(s => s.DeleteDupes());
 
-        List<KeyValuePair<int, string>> x = null;
+        List<KeyValuePair<int, string>> x = new();
 
         this._mockPersistedCacheRepository
             .Setup(s => s.AddDupeEntrys(It.IsAny<List<KeyValuePair<int, string>>>(), It.IsAny<int>()))
@@ -72,7 +71,7 @@ public class ApplicationServiceTests
 
         var gis = new CreateDupeEntrys(_mockPersistedCacheRepository.Object, _mockPersistedImportCacheRepository.Object, new Auth(), _mockLog.Object);
 
-        gis.Handle(new CreateDuplicateListCommand(), new CancellationToken(false)).Wait();
+        await gis.Handle(new CreateDuplicateListCommand(), new CancellationToken(false));
 
         x.Should().HaveCount(2);
 
@@ -81,7 +80,7 @@ public class ApplicationServiceTests
     }
 
     [Fact]
-    public void CreateDupes_CorrectDupes_WhenServiceCalled()
+    public async Task CreateDupes_CorrectDupes_WhenServiceCalled()
     {
       
         this._mockPersistedCacheRepository
@@ -106,7 +105,7 @@ public class ApplicationServiceTests
        // this._mockPersistedCacheRepository
       //      .Setup(s => s.DeleteDupes());
 
-        List<KeyValuePair<int, string>> x = null;
+        List<KeyValuePair<int, string>> x = new();
 
         this._mockPersistedCacheRepository
             .Setup(s => s.AddDupeEntrys(It.IsAny<List<KeyValuePair<int, string>>>(), It.IsAny<int>()))
@@ -121,7 +120,7 @@ public class ApplicationServiceTests
 
         var gis = new CreateDupeEntrys(_mockPersistedCacheRepository.Object, _mockPersistedImportCacheRepository.Object,   new Auth(), _mockLog.Object);
 
-        gis.Handle(new CreateDuplicateListCommand(),new CancellationToken(false)).Wait();
+        await gis.Handle(new CreateDuplicateListCommand(),new CancellationToken(false));
         
         x.Should().HaveCount(2);
 
@@ -130,14 +129,9 @@ public class ApplicationServiceTests
     }
 
     [Fact]
-    public void MappedInfo_ReturnedCorrectly_WhenServiceCalled()
+    public async Task MappedInfo_ReturnedCorrectly_WhenServiceCalled()
     {
-        var config = new MapperConfiguration(cfg =>
-        {
-            cfg.AddProfile(new AutoMapperConfiguration());
-        });
-
-        var mapper = config.CreateMapper();
+        var mapper = new ReadModelMapper();
 
         this._mockPersistedCacheRepository
             .Setup(s => s.GetInfo(1))
@@ -150,22 +144,17 @@ public class ApplicationServiceTests
 
         var gis = new GetInfoService(_mockPersistedCacheRepository.Object, _mockLog.Object, mapper, new Auth());
 
-        var mod =  gis.Handle(new GetInfoServiceQuery(),new CancellationToken(false));
+        var mod = await gis.Handle(new GetInfoServiceQuery(),new CancellationToken(false));
 
         gis.Should().NotBeNull();
 
-        mod.Result.BadLocationsCount.Should().Be(1);
+        mod.BadLocationsCount.Should().Be(1);
     }
 
     [Fact]
-    public void GedFileInfo_ReturnedCorrectly_WhenServiceCalled()
+    public async Task GedFileInfo_ReturnedCorrectly_WhenServiceCalled()
     {
-        var config = new MapperConfiguration(cfg =>
-        {
-            cfg.AddProfile(new AutoMapperConfiguration());
-        });
-
-        var mapper = config.CreateMapper();
+        var mapper = new ReadModelMapper();
 
         var imports = new List<TreeImport>
         {
@@ -182,12 +171,12 @@ public class ApplicationServiceTests
         };
 
         _mockPersistedImportCacheRepository
-            .Setup(s => s.GetImportData())
+            .Setup(s => s.GetImportData(false))
             .Returns(imports);
 
         var gis = new GetGedFiles(_mockPersistedImportCacheRepository.Object, _mockLog.Object, mapper);
 
-        var mod = gis.Handle(new GetGedFilesQuery(false), new CancellationToken(false)).Result;
+        var mod = await gis.Handle(new GetGedFilesQuery(false), new CancellationToken(false));
 
         DateTime.TryParse("1 Jan 2023", out DateTime dt);
 

@@ -1,76 +1,43 @@
 ﻿using Google.Apis.Auth;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System;
-using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Threading.Tasks;
 
-namespace Api
+namespace Api;
+
+public class GoogleTokenValidator : TokenHandler
 {
-    public class GoogleTokenValidator : ISecurityTokenValidator
+    public override async Task<TokenValidationResult> ValidateTokenAsync(
+        string securityToken, TokenValidationParameters validationParameters)
     {
-        private readonly JwtSecurityTokenHandler _tokenHandler;
-
-        public GoogleTokenValidator()
+        try
         {
-            _tokenHandler = new JwtSecurityTokenHandler();
+            var payload = await GoogleJsonWebSignature.ValidateAsync(securityToken,
+                new GoogleJsonWebSignature.ValidationSettings());
+
+            var claims = new[]
+            {
+                new Claim(ClaimTypes.NameIdentifier, payload.Name ?? string.Empty),
+                new Claim(ClaimTypes.Name, payload.Name ?? string.Empty),
+                new Claim(JwtRegisteredClaimNames.FamilyName, payload.FamilyName ?? string.Empty),
+                new Claim(JwtRegisteredClaimNames.GivenName, payload.GivenName ?? string.Empty),
+                new Claim(JwtRegisteredClaimNames.Email, payload.Email ?? string.Empty),
+                new Claim(JwtRegisteredClaimNames.Sub, payload.Subject),
+                new Claim(JwtRegisteredClaimNames.Iss, payload.Issuer)
+            };
+
+            return new TokenValidationResult
+            {
+                IsValid = true,
+                SecurityToken = new JwtSecurityToken(securityToken),
+                ClaimsIdentity = new ClaimsIdentity(claims, "Password")
+            };
         }
-
-        public bool CanValidateToken => true;
-
-        public int MaximumTokenSizeInBytes { get; set; } = TokenValidationParameters.DefaultMaximumTokenSizeInBytes;
-
-        public bool CanReadToken(string securityToken)
+        catch (Exception exception)
         {
-            return _tokenHandler.CanReadToken(securityToken);
-        }
-
-        public ClaimsPrincipal ValidateToken(string securityToken, TokenValidationParameters validationParameters, out SecurityToken validatedToken)
-        {
-
-            GoogleJsonWebSignature.Payload payload = null;
-
-            var claims = new List<Claim>();
-
-            try
-            {
-                payload = GoogleJsonWebSignature.ValidateAsync(securityToken,
-                        new GoogleJsonWebSignature.ValidationSettings())
-                    .Result; // here is where I delegate to Google to validate
-            }
-            catch (InvalidJwtException e)
-            {
-                Serilog.Log.Information(e.Message);
-            }
-            
-            validatedToken = new JwtSecurityToken(securityToken);
-
-            if (payload != null)
-            {
-                claims.Add(new Claim(ClaimTypes.NameIdentifier, payload.Name));
-                claims.Add(new Claim(ClaimTypes.Name, payload.Name));
-                claims.Add(new Claim(JwtRegisteredClaimNames.FamilyName, payload.FamilyName));
-                claims.Add(new Claim(JwtRegisteredClaimNames.GivenName, payload.GivenName));
-                claims.Add(new Claim(JwtRegisteredClaimNames.Email, payload.Email));
-                claims.Add(new Claim(JwtRegisteredClaimNames.Sub, payload.Subject));
-                claims.Add(new Claim(JwtRegisteredClaimNames.Iss, payload.Issuer));
-            }
-
-
-
-            try
-            {
-                var principle = new ClaimsPrincipal();
-                principle.AddIdentity(new ClaimsIdentity(claims, "Password"));
-                return principle;
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine(e);
-                throw;
-
-            }
+            return new TokenValidationResult { IsValid = false, Exception = exception };
         }
     }
 }

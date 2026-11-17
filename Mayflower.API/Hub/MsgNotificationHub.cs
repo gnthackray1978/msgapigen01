@@ -1,10 +1,10 @@
 ﻿using System.Threading.Tasks;
-using Microsoft.AspNet.SignalR.Hubs;
+
 using Microsoft.AspNetCore.SignalR;
 
 namespace Api.Hub
 {
-    [HubName("msgnotificationhub")]
+
     public class MsgNotificationHub : Microsoft.AspNetCore.SignalR.Hub
     {
 

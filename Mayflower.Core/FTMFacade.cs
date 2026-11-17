@@ -1,6 +1,5 @@
-using AutoMapper;
-using ConfigHelper;
 using FTMContextNet.Application.Mapping;
+using ConfigHelper;
 using FTMContextNet.Application.Models.Create;
 using FTMContextNet.Application.Models.Read;
 using FTMContextNet.Data;
@@ -35,7 +34,6 @@ using Mayflower.Core.Domain.Formatting;
 using Mayflower.Core.Domain.Caching;
 using FTMContextNet.Domain.Commands;
 using Mayflower.Core.Application.UserServices.GetPlaceInfoService;
-using Mayflower.Core.Application.UserServices.GetUnknownPlacesSearchedAlreadyService;
 using Mayflower.Core.Application.UserServices.UpdatePlaceCacheNameFormatting;
 using Mayflower.Core.Application.UserServices.UpdatePlaceGeoData;
 using Mayflower.Core.Application.UserServices.UpdatePlaceMetaData;
@@ -47,7 +45,7 @@ namespace FTMContextNet
     public class FTMFacade
     {
         private readonly Ilog _outputHandler;
-        private readonly IMapper _mapper;
+        private readonly IReadModelMapper _mapper;
         private readonly IMSGConfigHelper _iMSGConfigHelper;
 
         public FTMFacade(IMSGConfigHelper iMSGConfigHelper, Ilog iLog)
@@ -56,12 +54,7 @@ namespace FTMContextNet
             //the purpose of the facade is to first populate the persisted cache
             //then update the azure db.
 
-            var config = new MapperConfiguration(cfg =>
-            {
-                cfg.AddProfile(new AutoMapperConfiguration());
-            });
-            
-            _mapper = config.CreateMapper();
+            _mapper = new ReadModelMapper();
 
             _iMSGConfigHelper = iMSGConfigHelper;
 
@@ -158,7 +151,7 @@ namespace FTMContextNet
           
             var gr = new GedRepository(_outputHandler, new GedParser(new NodeTypeCalculator()));
 
-            CommandResult CommandResult = null;
+            CommandResult? CommandResult = null;
             
             var createPersonsAndRelationships = new CreatePersonsAndRelationships(persistedCacheRepository, persistedImportedCacheRepository, gr, new Auth(), _outputHandler, _iMSGConfigHelper);
             CommandResult = createPersonsAndRelationships.Handle(new CreatePersonAndRelationshipsCommand(),new CancellationToken(false)).Result;

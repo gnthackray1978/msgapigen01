@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
+using FTMContextNet.Application.Mapping;
 using FTMContextNet.Application.Models.Read;
 using FTMContextNet.Data.Repositories.GedImports;
 using LoggingLib;
@@ -13,9 +13,9 @@ namespace FTMContextNet.Application.UserServices.GetGedList
     {
         private readonly Ilog _iLog;
         private readonly IPersistedImportCacheRepository _persistedImportCacheRepository;
-        private readonly IMapper _iMapper;
+        private readonly IReadModelMapper _iMapper;
 
-        public GetGedFiles(IPersistedImportCacheRepository persistedImportCacheRepository, Ilog outputHandlerp, IMapper iMapper)
+        public GetGedFiles(IPersistedImportCacheRepository persistedImportCacheRepository, Ilog outputHandlerp, IReadModelMapper iMapper)
         {
             _iLog = outputHandlerp;
             _persistedImportCacheRepository = persistedImportCacheRepository;
@@ -32,7 +32,7 @@ namespace FTMContextNet.Application.UserServices.GetGedList
             //todo do this in a better way
             await Task.Run(()=> 
                 gedFileModel = _iMapper
-                    .Map<List<ImportModel>>(_persistedImportCacheRepository.GetImportData(request.Selected)));
+                    .Map(_persistedImportCacheRepository.GetImportData(request.Selected)));
 
 
             return gedFileModel;

@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using MSGSharedData.Data.Services;
 using MSGSharedData.Data.Imports;
 using MSGSharedData.Data.Services.interfaces.services;
-using AutoMapper;
+
 using FTMContextNet.Data.Repositories.GedImports;
 using FTMContextNet.Data.Repositories.GedProcessing;
 using FTMContextNet.Data.Repositories.TreeAnalysis;
@@ -47,10 +47,7 @@ namespace Api
 
             var azureHelper = new AzureDBHelpers(msgConfigHelper.MSGGenDB01);
 
-            var config = new MapperConfiguration(cfg =>
-            {
-                cfg.AddProfile(new AutoMapperConfiguration());
-            });
+
 
             builder.Services.AddAuthorization().AddAuthentication(options =>
             {
@@ -61,8 +58,8 @@ namespace Api
             })
             .AddJwtBearer(o =>
             {
-                o.SecurityTokenValidators.Clear();
-                o.SecurityTokenValidators.Add(new GoogleTokenValidator());
+                o.TokenHandlers.Clear();
+                o.TokenHandlers.Add(new GoogleTokenValidator());
             });
 
             string[] o = { msgConfigHelper.ClientURLs };
@@ -95,7 +92,7 @@ namespace Api
                 .AddSingleton<IFunctionListRepository, SiteFunctionRepository>()
                 .AddSingleton<ISiteListRepository, SiteListRepository>()
                 .AddSingleton<INodeTypeCalculator>(new NodeTypeCalculator())
-                .AddSingleton<IMapper>(config.CreateMapper())
+                .AddSingleton<IReadModelMapper, ReadModelMapper>()
                 .AddSingleton<IAuth>(new Auth())
                 .AddSingleton<IPlaceNameFormatter>(new PlaceNameFormatter())
                 .AddSingleton<IMSGConfigHelper>(msgConfigHelper)
@@ -126,7 +123,7 @@ namespace Api
 
             var signalR = builder.Services
                 .AddMediatR(cfg => cfg
-                    .RegisterServicesFromAssembly(typeof(AutoMapperConfiguration).Assembly)
+                    .RegisterServicesFromAssembly(typeof(ReadModelMapper).Assembly)
                     .RegisterServicesFromAssemblies(AppDomain.CurrentDomain.GetAssemblies())
                     .RegisterServicesFromAssembly(Assembly.GetExecutingAssembly()))
                 .AddSignalR();
@@ -156,7 +153,10 @@ namespace Api
                 app.UseDeveloperExceptionPage();
             }
 
-            app.UseHttpsRedirection();
+            if (!app.Environment.IsDevelopment())
+            {
+                app.UseHttpsRedirection();
+            }
 
             app.UseDefaultFiles();
             app.UseStaticFiles();
@@ -168,11 +168,8 @@ namespace Api
             app.UseAuthentication();
             app.UseAuthorization();
 
-            app.UseEndpoints(e =>
-            {
-                e.MapHub<MsgNotificationHub>("/hub/msgnotificationhub");
-                e.MapControllers();
-            });
+            app.MapHub<MsgNotificationHub>("/hub/msgnotificationhub");
+            app.MapControllers();
 
             app.MapGraphQL();
 

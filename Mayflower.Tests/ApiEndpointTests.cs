@@ -25,7 +25,7 @@ public class ApiEndpointTests
         builder.Services.AddAuthorization();
         builder.Services.AddCors(options => options.AddPolicy("default", policy => policy.AllowAnyOrigin()));
         builder.Services.AddGraphQLServer().AddQueryType(descriptor =>
-            descriptor.Name("Query").Field("ping").Resolve(_ => new ValueTask<object>("pong")));
+            descriptor.Name("Query").Field("ping").Resolve(_ => new ValueTask<object?>("pong")));
         await using var app = builder.Build();
         app.SetupMiddleware();
 

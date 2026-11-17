@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
+using FTMContextNet.Application.Mapping;
 using LoggingLib;
 using MediatR;
 using Mayflower.Core.Application.Models.Read;
@@ -16,9 +16,9 @@ namespace Mayflower.Core.Application.UserServices.GetUnknownPlacesSearchedAlread
     {
         private readonly Ilog _iLog;
         private readonly IPlaceRepository _placeRepository;
-        private readonly IMapper _iMapper;
+        private readonly IReadModelMapper _iMapper;
 
-        public GetUnknownPlacesSearchedAlreadyServices(IPlaceRepository placeRepository, Ilog iLog, IMapper iMapper)
+        public GetUnknownPlacesSearchedAlreadyServices(IPlaceRepository placeRepository, Ilog iLog, IReadModelMapper iMapper)
         {
             _iLog = iLog;
             _placeRepository = placeRepository;
@@ -40,7 +40,7 @@ namespace Mayflower.Core.Application.UserServices.GetUnknownPlacesSearchedAlread
             }, cancellationToken);
 
 
-            return _iMapper.Map<IEnumerable<PlaceModel>>(tp);
+            return _iMapper.Map(tp);
         }
     }
 }

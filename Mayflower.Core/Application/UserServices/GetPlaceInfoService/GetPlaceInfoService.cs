@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
+using FTMContextNet.Application.Mapping;
 using LoggingLib;
 using MediatR;
 using Mayflower.Core.Application.Models.Read;

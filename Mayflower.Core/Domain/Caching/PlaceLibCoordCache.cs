@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using AutoMapper;
+using FTMContextNet.Application.Mapping;
 using Misc;
 using Mayflower.Core.Data.Repositories.Places;
 using Mayflower.Core.Domain.Entities.NonPersistent.Places;
@@ -12,7 +12,7 @@ namespace Mayflower.Core.Domain.Caching
 {
     public class PlaceLibCoordCache : IPlaceLibCoordCache
     {
-        private readonly IPlaceRepository _placeRepository;
+
 
         private readonly List<PlaceSearchCoordSubset> _places;
 
@@ -50,7 +50,7 @@ namespace Mayflower.Core.Domain.Caching
 
         }
 
-        public string validateCounty(string county)
+        public string? validateCounty(string county)
         {
             var result = _lowerCaseCounties
                 .FirstOrDefault(countyDto => county == countyDto.County)?.County;
@@ -61,7 +61,7 @@ namespace Mayflower.Core.Domain.Caching
         }
 
 
-        public string getCounty(string test)
+        public string? getCounty(string test)
         {
             return _lowerCaseCounties.FirstOrDefault(f => test.Contains(f.County))?.County;
         }
@@ -73,7 +73,7 @@ namespace Mayflower.Core.Domain.Caching
         /// <param name="places">ANY CASE</param>
         /// <param name="county">ANY CASE</param>
         /// <returns></returns>
-        public PlaceSearchCoordSubset Search(IEnumerable<string> places, string county)
+        public PlaceSearchCoordSubset? Search(IEnumerable<string> places, string county)
         {
             county = county.ToLower();
 
@@ -93,7 +93,7 @@ namespace Mayflower.Core.Domain.Caching
         /// <param name="placeName">LOWERCASE</param>
         /// <param name="county">CAMELCASE</param>
         /// <returns></returns>
-        public PlaceSearchCoordSubset PlaceSearchCoordSubset(string placeName, string county)
+        public PlaceSearchCoordSubset? PlaceSearchCoordSubset(string placeName, string? county)
         {
             int placeSearchCoord = _places.BinarySearch(new PlaceSearchCoordSubset()
                 { Placesort = _placeNameFormatter.FormatComponent(placeName) },
