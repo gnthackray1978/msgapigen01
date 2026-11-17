@@ -4,8 +4,8 @@ using FTMContextNet.Application.UserServices.CreateGedImport;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using MSGSharedData.Data;
-using PlaceLibNet.Data.Repositories;
-using PlaceLibNet.Application.Services.UpdatePlaceGeoData;
+using Mayflower.Core.Data.Repositories.Places;
+using Mayflower.Core.Application.UserServices.UpdatePlaceGeoData;
 using Xunit;
 
 namespace Mayflower.Tests;

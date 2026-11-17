@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
@@ -7,12 +7,12 @@ using MSGIdent;
 using FTMContextNet.Domain.Commands;
 using LoggingLib;
 using MediatR;
-using PlaceLibNet.Data.Repositories;
-using PlaceLibNet.Domain;
-using PlaceLibNet.Domain.Caching;
+using Mayflower.Core.Data.Repositories.Places;
+using Mayflower.Core.Domain.Formatting;
+using Mayflower.Core.Domain.Caching;
 using MSG.CommonTypes;
 using FTMContextNet.Data.Repositories.TreeAnalysis;
-using PlaceLibNet.Domain.Entities;
+using Mayflower.Core.Domain.Entities.NonPersistent.Places;
 
 namespace FTMContextNet.Application.UserServices.UpdatePersonLocations;
 

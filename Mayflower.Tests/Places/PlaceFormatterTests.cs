@@ -1,6 +1,6 @@
-using PlaceLibNet.Domain;
-using PlaceLibNet.Domain.Caching;
-using PlaceLibNet.Domain.Entities;
+using Mayflower.Core.Domain.Formatting;
+using Mayflower.Core.Domain.Caching;
+using Mayflower.Core.Domain.Entities.NonPersistent.Places;
 
 namespace Mayflower.Tests.PlaceServices;
 

@@ -9,8 +9,8 @@ using FTMContextNet.Domain.ExtensionMethods;
 using LoggingLib;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using PlaceLibNet.Domain.Entities;
-using PlaceLibNet.Domain.Entities.Persistent;
+using Mayflower.Core.Domain.Entities.NonPersistent.Places;
+using Mayflower.Core.Domain.Entities.Persistent.Places;
 
 namespace FTMContextNet.Data;
 

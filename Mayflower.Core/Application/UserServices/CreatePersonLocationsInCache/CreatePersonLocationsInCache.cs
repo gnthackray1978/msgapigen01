@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -10,10 +10,10 @@ using FTMContextNet.Domain.Entities.NonPersistent.Person;
 using LoggingLib;
 using MediatR;
 using MSG.CommonTypes;
-using PlaceLibNet.Data.Repositories;
-using PlaceLibNet.Domain.Caching;
-using PlaceLibNet.Domain.Entities;
-using PlaceLibNet.Domain.Entities.Persistent;
+using Mayflower.Core.Data.Repositories.Places;
+using Mayflower.Core.Domain.Caching;
+using Mayflower.Core.Domain.Entities.NonPersistent.Places;
+using Mayflower.Core.Domain.Entities.Persistent.Places;
 
 namespace FTMContextNet.Application.UserServices.CreatePersonLocationsInCache;
 

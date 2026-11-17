@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Threading;
 using Api.Hub;
 using ConfigHelper;
@@ -8,8 +8,8 @@ using FTMContextNet.Application.UserServices.GetInfoList;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
-using PlaceLibNet.Application.Models.Read;
-using PlaceLibNet.Application.Services.GetPlaceInfoService;
+using Mayflower.Core.Application.Models.Read;
+using Mayflower.Core.Application.UserServices.GetPlaceInfoService;
 
 namespace Api.Controllers
 {

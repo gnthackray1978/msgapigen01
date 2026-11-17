@@ -8,8 +8,8 @@ using ConfigHelper;
 using FTMContextNet.Data;
 using FTMContextNet.Domain.Entities.Persistent.Cache;
 using LoggingLib;
-using PlaceLibNet.Data.Contexts;
-using PlaceLibNet.Domain.Entities.Persistent;
+using Mayflower.Core.Data.Contexts;
+using Mayflower.Core.Domain.Entities.Persistent.Places;
 
 namespace Mayflower.Tests.PlaceServices
 {

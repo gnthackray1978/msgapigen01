@@ -8,7 +8,7 @@ using FTMContextNet.Domain.Entities.Persistent.Cache;
 using LoggingLib;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using PlaceLibNet.Domain.Entities;
+using Mayflower.Core.Domain.Entities.NonPersistent.Places;
 
 namespace FTMContextNet.Data
 {

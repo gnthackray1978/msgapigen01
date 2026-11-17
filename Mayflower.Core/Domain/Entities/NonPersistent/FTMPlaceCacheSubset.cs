@@ -1,4 +1,4 @@
-﻿using PlaceLibNet.Domain.Entities;
+using Mayflower.Core.Domain.Entities.NonPersistent.Places;
 
 namespace FTMContextNet.Domain.Entities.NonPersistent
 {

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
@@ -11,7 +11,7 @@ using FTMContextNet.Domain.ExtensionMethods;
 using GoogleMapsHelpers;
 using LoggingLib;
 using Microsoft.EntityFrameworkCore;
-using PlaceLibNet.Domain.Entities;
+using Mayflower.Core.Domain.Entities.NonPersistent.Places;
 using QuickGed.Types;
 
 namespace FTMContextNet.Data.Repositories.TreeAnalysis

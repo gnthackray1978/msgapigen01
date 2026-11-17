@@ -1,12 +1,12 @@
-﻿using System;
+using System;
 using AutoMapper;
 using FTMContextNet.Application.Models.Read;
 using FTMContextNet.Domain.Entities.NonPersistent;
 using System.Collections.Generic;
 using System.Linq;
 using FTMContextNet.Domain.Entities.Persistent.Cache;
-using PlaceLibNet.Application.Models.Read;
-using PlaceLibNet.Domain.Entities;
+using Mayflower.Core.Application.Models.Read;
+using Mayflower.Core.Domain.Entities.NonPersistent.Places;
 
 namespace FTMContextNet.Application.Mapping
 {

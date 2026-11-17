@@ -1,9 +1,9 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using FTMContext;
 using FTMContextNet.Domain.Collections;
 using FTMContextNet.Domain.Entities.NonPersistent;
 using FTMContextNet.Domain.Entities.NonPersistent.Person;
-using PlaceLibNet.Domain.Entities;
+using Mayflower.Core.Domain.Entities.NonPersistent.Places;
 using QuickGed.Types;
 
 namespace FTMContextNet.Data.Repositories.TreeAnalysis;

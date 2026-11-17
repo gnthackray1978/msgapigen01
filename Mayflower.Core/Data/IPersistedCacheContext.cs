@@ -1,7 +1,7 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using FTMContextNet.Domain.Entities.Persistent.Cache;
 using Microsoft.EntityFrameworkCore;
-using PlaceLibNet.Domain.Entities;
+using Mayflower.Core.Domain.Entities.NonPersistent.Places;
 
 namespace FTMContextNet.Data;
 

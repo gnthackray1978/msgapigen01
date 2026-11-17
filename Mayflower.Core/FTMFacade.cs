@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using ConfigHelper;
 using FTMContextNet.Application.Mapping;
 using FTMContextNet.Application.Models.Create;
@@ -7,11 +7,11 @@ using FTMContextNet.Data;
 using FTMContextNet.Data.Repositories;
 using MSGIdent;
 using LoggingLib;
-using PlaceLibNet.Application.Models.Read;
-using PlaceLibNet.Application.Models.Write;
-using PlaceLibNet.Application.Services;
-using PlaceLibNet.Data.Contexts;
-using PlaceLibNet.Data.Repositories;
+using Mayflower.Core.Application.Models.Read;
+using Mayflower.Core.Application.Models.Write;
+using Mayflower.Core.Application.UserServices.GetUnknownPlacesSearchedAlreadyService;
+using Mayflower.Core.Data.Contexts;
+using Mayflower.Core.Data.Repositories.Places;
 using QuickGed.Domain;
 using QuickGed.Services;
 using System;
@@ -31,15 +31,15 @@ using FTMContextNet.Data.Repositories.GedImports;
 using FTMContextNet.Data.Repositories.GedProcessing;
 using FTMContextNet.Data.Repositories.TreeAnalysis;
 using FTMContextNet.Domain.Caching;
-using PlaceLibNet.Domain;
-using PlaceLibNet.Domain.Caching;
+using Mayflower.Core.Domain.Formatting;
+using Mayflower.Core.Domain.Caching;
 using FTMContextNet.Domain.Commands;
-using PlaceLibNet.Application.Services.GetPlaceInfoService;
-using PlaceLibNet.Application.Services.GetUnknownPlacesSearchedAlreadyService;
-using PlaceLibNet.Application.Services.UpdatePlaceCacheNameFormatting;
-using PlaceLibNet.Application.Services.UpdatePlaceGeoData;
-using PlaceLibNet.Application.Services.UpdatePlaceMetaData;
-using PlaceLibNet.Domain.Commands;
+using Mayflower.Core.Application.UserServices.GetPlaceInfoService;
+using Mayflower.Core.Application.UserServices.GetUnknownPlacesSearchedAlreadyService;
+using Mayflower.Core.Application.UserServices.UpdatePlaceCacheNameFormatting;
+using Mayflower.Core.Application.UserServices.UpdatePlaceGeoData;
+using Mayflower.Core.Application.UserServices.UpdatePlaceMetaData;
+using Mayflower.Core.Domain.Commands;
 using MSG.CommonTypes;
 
 namespace FTMContextNet
@@ -74,7 +74,7 @@ namespace FTMContextNet
         
         public IEnumerable<PlaceModel> GetPlaceNotGeocoded(int amount) {
             
-            var placeRepository = new PlaceRepository(new PlacesContext(_iMSGConfigHelper), _outputHandler);
+            var placeRepository = new PlaceRepository(new SQLitePlacesContext(_iMSGConfigHelper), _outputHandler);
 
             var service = new GetUnknownPlacesSearchedAlreadyServices(placeRepository, _outputHandler, _mapper);
             return service.Handle(new GetUnknownPlacesSearchedAlreadyQuery(amount), new CancellationToken(false)).Result;
@@ -92,7 +92,7 @@ namespace FTMContextNet
         //{
         //   // var persistedCacheRepository = new PersistedCacheRepository(PersistedCacheContext.Create(_iMSGConfigHelper), _outputHandler);
 
-        //    var placeRepository = new PlaceRepository(new PlacesContext(_iMSGConfigHelper), _outputHandler);
+        //    var placeRepository = new PlaceRepository(new SQLitePlacesContext(_iMSGConfigHelper), _outputHandler);
 
 
         //    var service = new UpdatePlaceGeoData(placeRepository, _outputHandler, _mapper,new Auth());
@@ -105,7 +105,7 @@ namespace FTMContextNet
         /// </summary>
         public void UpdatePlaceCachePlaceFormattingEntry()
         {
-            var placeRepository = new PlaceRepository(new PlacesContext(_iMSGConfigHelper), _outputHandler);
+            var placeRepository = new PlaceRepository(new SQLitePlacesContext(_iMSGConfigHelper), _outputHandler);
             
             var service = new UpdatePlaceCacheNameFormatting(placeRepository,new PlaceNameFormatter(), _outputHandler, new Auth() );
 
@@ -117,7 +117,7 @@ namespace FTMContextNet
         /// </summary>v
         public CommandResult UpdatePersonLocations()
         {
-            var placeRepository = new PlaceRepository(new PlacesContext(_iMSGConfigHelper), _outputHandler);
+            var placeRepository = new PlaceRepository(new SQLitePlacesContext(_iMSGConfigHelper), _outputHandler);
 
             IAzureDBHelpers azureDBHelpers = new AzureDBHelpers(_iMSGConfigHelper.AzureDB);
 
@@ -134,7 +134,7 @@ namespace FTMContextNet
         
         public void UpdatePlaceMetaData()
         {
-            var placeRepository = new PlaceRepository(new PlacesContext(_iMSGConfigHelper),_outputHandler);
+            var placeRepository = new PlaceRepository(new SQLitePlacesContext(_iMSGConfigHelper),_outputHandler);
 
             var service = new UpdatePlaceMetaData(placeRepository, _outputHandler,new Auth());
 
@@ -150,7 +150,7 @@ namespace FTMContextNet
             //dependencies
             var persistedCacheRepository = new PersistedCacheRepository(SQLitePersistedCacheContext.Create(_iMSGConfigHelper, _outputHandler), _outputHandler);
             var persistedImportedCacheRepository = new PersistedImportCacheRepository(SQLitePersistedCacheContext.Create(_iMSGConfigHelper, _outputHandler), _outputHandler);
-            var placeRepository = new PlaceRepository(new PlacesContext(_iMSGConfigHelper), _outputHandler);
+            var placeRepository = new PlaceRepository(new SQLitePlacesContext(_iMSGConfigHelper), _outputHandler);
             
             var personPlaceCache = new PersonPlaceCache(persistedCacheRepository, persistedImportedCacheRepository, new PlaceNameFormatter());
             var placeCache = new PlaceLookupCache(placeRepository, new PlaceNameFormatter());
@@ -244,7 +244,7 @@ namespace FTMContextNet
 
         public PlaceInfoModel GetPlaceInfo()
         {
-            var ftmPlaceCacheRepository = new PlaceRepository(new PlacesContext(_iMSGConfigHelper), _outputHandler);
+            var ftmPlaceCacheRepository = new PlaceRepository(new SQLitePlacesContext(_iMSGConfigHelper), _outputHandler);
 
             var tp = new GetPlaceInfoService(ftmPlaceCacheRepository, _outputHandler);
 
