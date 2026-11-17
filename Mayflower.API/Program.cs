@@ -43,7 +43,7 @@ namespace Api
             
             Serilog.Log.Information("Running on : " + hostName);
 
-            var msgConfigHelper = new MSGConfigHelper(hostName == "WinMayflower");
+            var msgConfigHelper = new MSGConfigHelper(isDev: false);
 
             var azureHelper = new AzureDBHelpers(msgConfigHelper.MSGGenDB01);
 
