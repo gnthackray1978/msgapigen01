@@ -9,8 +9,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Mayflower.Console", "Mayflo
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Mayflower.Tests", "Mayflower.Tests\Mayflower.Tests.csproj", "{1FDEA24E-E2BD-48D0-BEF9-A0C19A0406D1}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PlaceLibNet", "PlaceLibNet\PlaceLibNet.csproj", "{82CAD31A-D00A-4420-AEF4-ABCE07ADF710}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PlaceLibNet.Tests", "PlaceLibNet.Tests\PlaceLibNet.Tests.csproj", "{8AB9048E-A889-4FC7-BD02-523C75E243E2}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Mayflower.Core", "Mayflower.Core\Mayflower.Core.csproj", "{9E9290E6-F383-4093-9456-3085510534C8}"
@@ -35,10 +33,6 @@ Global
 		{1FDEA24E-E2BD-48D0-BEF9-A0C19A0406D1}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{1FDEA24E-E2BD-48D0-BEF9-A0C19A0406D1}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1FDEA24E-E2BD-48D0-BEF9-A0C19A0406D1}.Release|Any CPU.Build.0 = Release|Any CPU
-		{82CAD31A-D00A-4420-AEF4-ABCE07ADF710}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{82CAD31A-D00A-4420-AEF4-ABCE07ADF710}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{82CAD31A-D00A-4420-AEF4-ABCE07ADF710}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{82CAD31A-D00A-4420-AEF4-ABCE07ADF710}.Release|Any CPU.Build.0 = Release|Any CPU
 		{8AB9048E-A889-4FC7-BD02-523C75E243E2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{8AB9048E-A889-4FC7-BD02-523C75E243E2}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8AB9048E-A889-4FC7-BD02-523C75E243E2}.Release|Any CPU.ActiveCfg = Release|Any CPU

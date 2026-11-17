@@ -38,7 +38,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\PlaceLibNet\PlaceLibNet.csproj" />
+    <ProjectReference Include="..\Geocoder\Geocoder.csproj" />
   </ItemGroup>
 
 </Project>

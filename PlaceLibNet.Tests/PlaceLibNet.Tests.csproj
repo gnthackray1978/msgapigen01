@@ -27,7 +27,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Mayflower.Core\Mayflower.Core.csproj" />
-    <ProjectReference Include="..\PlaceLibNet\PlaceLibNet.csproj" />
   </ItemGroup>
 
 </Project>

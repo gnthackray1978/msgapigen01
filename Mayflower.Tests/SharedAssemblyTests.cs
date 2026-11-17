@@ -4,6 +4,8 @@ using FTMContextNet.Application.UserServices.CreateGedImport;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using MSGSharedData.Data;
+using PlaceLibNet.Data.Repositories;
+using PlaceLibNet.Application.Services.UpdatePlaceGeoData;
 using Xunit;
 
 namespace Mayflower.Tests;
@@ -17,6 +19,8 @@ public class SharedAssemblyTests
         Assert.Equal(assembly, typeof(FTMFacade).Assembly);
         Assert.Equal(assembly, typeof(AutoMapperConfiguration).Assembly);
         Assert.Equal(assembly, typeof(CreateImport).Assembly);
+        Assert.Equal(assembly, typeof(PlaceRepository).Assembly);
+        Assert.Equal(assembly, typeof(UpdatePlaceGeoData).Assembly);
 
         var services = new ServiceCollection();
         services.AddMediatR(configuration => configuration.RegisterServicesFromAssembly(assembly));
