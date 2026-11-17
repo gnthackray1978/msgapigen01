@@ -6,11 +6,11 @@ public partial class TreeRecordMapGroup :IEquatable<TreeRecordMapGroup>
 {
     public int Id { get; set; }
 
-    public string TreeName { get; set; }
+    public string TreeName { get; set; } = string.Empty;
 
     public int TreeId { get; set; }
 
-    public string GroupName { get; set; }                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
+    public string GroupName { get; set; } = string.Empty;
 
     public int ImportId { get; set; }
 
@@ -28,8 +28,9 @@ public partial class TreeRecordMapGroup :IEquatable<TreeRecordMapGroup>
             return hash;
         }
     }
-    public bool Equals(TreeRecordMapGroup other)
+    public bool Equals(TreeRecordMapGroup? other)
     {
+            if (other is null) return false;
         if (this.Id != other.Id) return false;
         if (this.TreeName != other.TreeName) return false;
         if (this.GroupName != other.GroupName) return false;
@@ -39,8 +40,9 @@ public partial class TreeRecordMapGroup :IEquatable<TreeRecordMapGroup>
         return true;
     }
 
-    public override bool Equals(object obj)
+    public override bool Equals(object? obj)
     {
+            if (obj is null) return false;
         return this.Equals(obj as TreeRecordMapGroup);
     }
 

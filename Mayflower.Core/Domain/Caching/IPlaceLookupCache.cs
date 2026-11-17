@@ -8,7 +8,7 @@ public interface IPlaceLookupCache
     
     List<PlaceLookup> PlaceLookups { get; set; }
     bool Exists(string place);
-    PlaceLookup Search(string place);
+    PlaceLookup? Search(string place);
 
     public void Load();
 }

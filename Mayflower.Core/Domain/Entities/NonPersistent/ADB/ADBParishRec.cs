@@ -6,7 +6,7 @@ public class ADBParishRec
     public int ParishId { get; set; }
     public int DataTypeId { get; set; }
     public int Year { get; set; }
-    public string RecordType { get; set; }
+    public string RecordType { get; set; } = string.Empty;
     public bool OriginalRegister { get; set; }
     public int YearEnd { get; set; }
 }

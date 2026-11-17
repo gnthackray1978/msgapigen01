@@ -5,7 +5,7 @@ namespace MSGSharedData.Data
 {
     public partial class WillsContext : DbContext
     {
-        public string ConnectionString { get; set; }
+        public string ConnectionString { get; set; } = string.Empty;
 
         public WillsContext(string connectionString)
         {

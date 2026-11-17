@@ -44,7 +44,6 @@ namespace ConfigHelper
 
         private bool _isDev;
 
-        private readonly IConfiguration _configuration;
 
         public MSGConfigHelper(bool isDev = true)
         {

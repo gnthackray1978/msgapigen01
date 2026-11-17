@@ -8,7 +8,6 @@ namespace MSGSharedData.Data.Services
     public class PhotoListRepository: IPhotoListRepository
     {
         private readonly IMSGConfigHelper _imsConfigHelper;
-        private readonly string _apiKey;
 
         public PhotoListRepository(IMSGConfigHelper imsConfigHelper)
         {

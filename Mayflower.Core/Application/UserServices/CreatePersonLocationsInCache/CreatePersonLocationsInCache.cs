@@ -56,7 +56,7 @@ public class CreatePersonLocationsInCache : IRequestHandler<CreatePersonLocation
         _logger = logger;
     }
 
-    public static PlaceCache Convert(PersonPlace pri, PlaceSearchCoordSubset pscs)
+    public static PlaceCache Convert(PersonPlace pri, PlaceSearchCoordSubset? pscs)
     {
         var placeCache = new PlaceCache()
         {

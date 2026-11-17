@@ -17,19 +17,26 @@ namespace FTMContextNet.Data;
 public partial class AzurePersistedCacheContext : DbContext, IPersistedCacheContext
 {
 
-    private IMSGConfigHelper _configObj { get; set; }
-    private readonly IAzureDBHelpers _azureDbHelpers;
+    private IMSGConfigHelper? _configuration;
+    private IMSGConfigHelper _configObj
+    {
+        get => _configuration ?? throw new InvalidOperationException("This operation requires application configuration.");
+        set => _configuration = value;
+    }
+    private IAzureDBHelpers? _configuredDbHelpers;
+    private IAzureDBHelpers _azureDbHelpers => _configuredDbHelpers
+        ?? throw new InvalidOperationException("Bulk operations require database helpers.");
 
-    private Ilog _logger { get; set; }
+    private Ilog? _logger { get; set; }
 
     public AzurePersistedCacheContext(IAzureDBHelpers azureDbHelpers, IMSGConfigHelper config, Ilog ilog)
     {
         _configObj = config;
         _logger = ilog;
-        _azureDbHelpers = azureDbHelpers;
+        _configuredDbHelpers = azureDbHelpers;
     }
 
-    public AzurePersistedCacheContext(DbContextOptions<SQLitePersistedCacheContext> options)
+    public AzurePersistedCacheContext(DbContextOptions<AzurePersistedCacheContext> options)
         : base(options)
     {
     }
@@ -259,7 +266,7 @@ public partial class AzurePersistedCacheContext : DbContext, IPersistedCacheCont
             command.ExecuteNonQuery();
             
         }
-        //catch (Exception ex)
+        //catch (Exception)
         //{
         //    // Handle exception properly
         //    throw;
@@ -289,7 +296,7 @@ public partial class AzurePersistedCacheContext : DbContext, IPersistedCacheCont
             command.CommandText = "DELETE FROM [dbo].[__TempLocationUpdate];";
             command.ExecuteNonQuery();
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             // Handle exception properly
         }

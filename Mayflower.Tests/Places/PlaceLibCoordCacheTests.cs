@@ -35,6 +35,7 @@ public class PlaceLookupCacheTests
 
         var f = plc.Search("Irnha");
 
+        Assert.NotNull(f);
         f.PlaceId.Should().Be(0);
     }
 
@@ -141,6 +142,7 @@ public class PlaceLibCoordCacheTests
         var y = cs.Search(searchTargets, "Yorkshire");
 
 
+        Assert.NotNull(y);
         y.Id.Should().Be(1);
     }
 
@@ -208,6 +210,7 @@ public class PlaceLibCoordCacheTests
 
         var y = x.Search(searchTargets, "yorkshire");
 
+        Assert.NotNull(y);
         y.Id.Should().Be(0);
     }
 
@@ -244,6 +247,7 @@ public class PlaceLibCoordCacheTests
 
         var y = x.Search(searchTargets, "tockwith, yorkshire, england");
 
+        Assert.NotNull(y);
         y.Id.Should().Be(0);
     }
 }

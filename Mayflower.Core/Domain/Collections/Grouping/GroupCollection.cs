@@ -8,7 +8,7 @@ namespace FTMContextNet.Domain.Collections.Grouping
     {
         public List<Group> Groups { get; set; } = new List<Group>();
 
-        public Group FindById(int personId)
+        public Group? FindById(int personId)
         {
             return Groups.FirstOrDefault(matchGroup => matchGroup.Contains(personId));
         }

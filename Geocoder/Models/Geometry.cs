@@ -15,18 +15,18 @@ namespace GoogleMapsGeocoding.Common
     {
         [JsonProperty("bounds")]
         [XmlElement("bounds")]
-        public Bounds Bounds { get; set; }
+        public Bounds Bounds { get; set; } = new();
 
         [JsonProperty("location")]
         [XmlElement("location")]
-        public Location Location { get; set; }
+        public Location Location { get; set; } = new();
 
         [JsonProperty("location_type")]
         [XmlElement("location_type")]
-        public string LocationType { get; set; }
+        public string LocationType { get; set; } = string.Empty;
 
         [JsonProperty("viewport")]
         [XmlElement("viewport")]
-        public Viewport Viewport { get; set; }
+        public Viewport Viewport { get; set; } = new();
     }
 }

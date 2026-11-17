@@ -4,14 +4,14 @@ namespace MSGSharedData.Domain.Entities.NonPersistent.SiteMetaData
     {
         public int Id { get; set; }
 
-        public string Name { get; set; }
-        public string Description { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
 
-        public string DefaultPageName { get; set; }
+        public string DefaultPageName { get; set; } = string.Empty;
 
-        public string DefaultPageTitle { get; set; }
+        public string DefaultPageTitle { get; set; } = string.Empty;
 
-        public string Error { get; set; }
+        public string Error { get; set; } = string.Empty;
 
     }
 

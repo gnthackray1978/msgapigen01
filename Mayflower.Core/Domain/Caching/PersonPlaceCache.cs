@@ -23,21 +23,21 @@ public interface IPersonPlaceCache : IEnumerable<PersonPlace>
     /// <param name="place">Place entry from the persons table</param>
     void Insert(string place);
 
-    IEnumerator<PersonPlace> GetEnumerator();
+
 
     void Load();
 }
 
 public class PersonPlaceCache :  IPersonPlaceCache
 {
-    private readonly IPersistedCacheRepository _iPersistedCacheRepository;
-    private readonly IPersistedImportCacheRepository _persistedImportedCacheRepository;
+    private readonly IPersistedCacheRepository? _iPersistedCacheRepository;
+    private readonly IPersistedImportCacheRepository? _persistedImportedCacheRepository;
     private readonly IPlaceNameFormatter _placeNameFormatter;
 
     private int _invalidPlaces = 0;
     private int _duplicateCount = 0;
 
-    public List<PersonPlace> Items { get; set; }
+    public List<PersonPlace> Items { get; set; } = new();
 
     public int Count => Items.Count;
 
@@ -56,8 +56,7 @@ public class PersonPlaceCache :  IPersonPlaceCache
     /// <param name="iNameFormatter"></param>
     public PersonPlaceCache(List<string> places, IPlaceNameFormatter iNameFormatter)
     {
-        if(places.Count > 0)
-            _isConstructed = true;
+        _isConstructed = true;
 
         _placeNameFormatter = iNameFormatter;
         InsertRange(places);
@@ -76,6 +75,8 @@ public class PersonPlaceCache :  IPersonPlaceCache
     {
         if (!_isConstructed)
         {
+            if (_iPersistedCacheRepository is null || _persistedImportedCacheRepository is null)
+                throw new InvalidOperationException("Loading requires cache repositories.");
             var places =
                 _iPersistedCacheRepository.MakePlaceRecordCache(_persistedImportedCacheRepository.GetCurrentImportId());
 
@@ -100,7 +101,7 @@ public class PersonPlaceCache :  IPersonPlaceCache
         Items ??= new List<PersonPlace>();
 
         string formattedPlace = this._placeNameFormatter.Format(place);
-        string nation = this._placeNameFormatter.ValidateSupportedNation(formattedPlace);
+        string? nation = this._placeNameFormatter.ValidateSupportedNation(formattedPlace);
 
         if (nation!=null)
         {

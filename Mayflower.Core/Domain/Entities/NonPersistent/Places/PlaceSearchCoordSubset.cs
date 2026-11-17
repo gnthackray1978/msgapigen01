@@ -4,10 +4,10 @@ public class PlaceSearchCoordSubset
 {
     public int Id { get; set; }
 
-    public string Placesort { get; set; }
-    public string Ctyhistnm { get; set; }
+    public string Placesort { get; set; } = string.Empty;
+    public string Ctyhistnm { get; set; } = string.Empty;
 
-    public string Lat { get; set; }
-    public string Long { get; set; }
+    public string Lat { get; set; } = string.Empty;
+    public string Long { get; set; } = string.Empty;
 
 }

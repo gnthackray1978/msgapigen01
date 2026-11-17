@@ -15,10 +15,15 @@ namespace FTMContextNet.Data
     public partial class SQLitePersistedCacheContext : DbContext, IPersistedCacheContext
     {
 
-        private IMSGConfigHelper _configObj { get; set; }
-        private SQLiteConnection _sqlConnection { get; set; }
+        private IMSGConfigHelper? _configuration;
+    private IMSGConfigHelper _configObj
+    {
+        get => _configuration ?? throw new InvalidOperationException("This operation requires application configuration.");
+        set => _configuration = value;
+    }
 
-        private Ilog _logger { get; set; }
+
+        private Ilog? _logger { get; set; }
 
         public SQLitePersistedCacheContext(IMSGConfigHelper config, Ilog ilog)
         {
@@ -120,7 +125,7 @@ namespace FTMContextNet.Data
                 command.ExecuteNonQuery();
 
                 if (counter % 500 == 0)
-                    _logger.ProgressUpdate(counter, total, "Inserting Marriage");
+                    _logger?.ProgressUpdate(counter, total, "Inserting Marriage");
 
                 idx++;
             }
@@ -251,7 +256,7 @@ namespace FTMContextNet.Data
                 command.ExecuteNonQuery();
 
                 if(counter % 500 == 0)
-                    _logger.ProgressUpdate(counter, total,"Inserting Persons");
+                    _logger?.ProgressUpdate(counter, total,"Inserting Persons");
 
                 idx++;
             }
@@ -541,11 +546,11 @@ namespace FTMContextNet.Data
                                       + "\";pooling=False;foreign keys=True";
             }
 
-            _sqlConnection = new SQLiteConnection(cs);
+            var sqlConnection = new SQLiteConnection(cs);
 
-            _sqlConnection.Flags |= SQLiteConnectionFlags.AllowNestedTransactions;
+            sqlConnection.Flags |= SQLiteConnectionFlags.AllowNestedTransactions;
 
-            return _sqlConnection;
+            return sqlConnection;
         }
 
         #region config

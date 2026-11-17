@@ -10,7 +10,6 @@ namespace MSGSharedData.Data.Services
     {
         private List<SiteFunction> _sites = new List<SiteFunction>();
         private readonly IMSGConfigHelper _imsConfigHelper;
-        private readonly string _apiKey;
 
         public SiteFunctionRepository(IMSGConfigHelper imsConfigHelper)
         {
@@ -25,7 +24,8 @@ namespace MSGSharedData.Data.Services
             {
                 var a = new MSGCoreContext(_imsConfigHelper.MSGGenDB01);
                 var pageList = a.MsgPages.ToList();
-                var f = a.Msgfunctions.FirstOrDefault(fi => fi.Id == id);
+                var f = a.Msgfunctions.FirstOrDefault(fi => fi.Id == id)
+                    ?? throw new KeyNotFoundException($"Function {id} was not found.");
                 var page = pageList.FirstOrDefault(p => p.Id == f.Page);
 
                 siteFunction = new SiteFunction()
@@ -33,8 +33,8 @@ namespace MSGSharedData.Data.Services
                     Id = f.Id,
                     Name = f.Name,
                     Description = f.Description,
-                    PageName = page.Name,
-                    PageTitle = page.Title,
+                    PageName = page?.Name ?? string.Empty,
+                    PageTitle = page?.Title ?? string.Empty,
                     ApplicationId = f.ApplicationId.GetValueOrDefault()
                 };
             }
@@ -66,8 +66,8 @@ namespace MSGSharedData.Data.Services
                         Id = f.Id,
                         Name = f.Name,
                         Description = f.Description,
-                        PageName = page.Name,
-                        PageTitle = page.Title,
+                        PageName = page?.Name ?? string.Empty,
+                        PageTitle = page?.Title ?? string.Empty,
                         ApplicationId = applicationId
                     };
 
@@ -109,8 +109,8 @@ namespace MSGSharedData.Data.Services
                         Id = f.Id,
                         Name = f.Name,
                         Description = f.Description,
-                        PageName = page.Name,
-                        PageTitle = page.Title,
+                        PageName = page?.Name ?? string.Empty,
+                        PageTitle = page?.Title ?? string.Empty,
                         ApplicationId = f.ApplicationId.GetValueOrDefault()
                     };
 

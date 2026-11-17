@@ -5,7 +5,7 @@ namespace MSGSharedData.Domain.Entities.NonPersistent.RequestQueries;
 
 public class GroupingsObj : DNASearchParamObj, IHeatMapSearch
 {
-    public List<TreeRecordMapGroup> Mappings { private get; set; }
+    public List<TreeRecordMapGroup> Mappings { private get; set; } = new();
 
     public List<string> GetOrigins()
     {

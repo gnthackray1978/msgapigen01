@@ -11,7 +11,7 @@ public interface IWill : ISingleYear
     string Collection { get; set; }
     string Reference { get; set; }
     string Place { get; set; }
-    int Year { get; set; }
+
     int? Typ { get; set; }
     string FirstName { get; set; }
     string Surname { get; set; }

@@ -8,7 +8,6 @@ using ConfigHelper;
 using FTMContextNet.Application.Models.Read;
 using FTMContextNet.Application.UserServices.GetGedList;
 using FTMContextNet.Application.UserServices.GetTreeImportStatus;
-using FTMContextNet.Application.UserServices.GetTreeImportStatus;
 using FTMContextNet.Domain.Commands;
 using HotChocolate;
 using MediatR;

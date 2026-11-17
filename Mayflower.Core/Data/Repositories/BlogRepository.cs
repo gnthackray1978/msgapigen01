@@ -23,7 +23,8 @@ namespace MSGSharedData.Data.Services
             {
                 var a = new MSGCoreContext(_imsConfigHelper.MSGGenDB01);
 
-                var msgBlog = a.MsgBlogs.FirstOrDefault(fi => fi.Id == id);
+                var msgBlog = a.MsgBlogs.FirstOrDefault(fi => fi.Id == id)
+                    ?? throw new KeyNotFoundException($"Blog {id} was not found.");
 
                 blog = new Blog()
                 {

@@ -16,7 +16,6 @@ namespace Api.Controllers
     [Route("[controller]")]
     public class GraphQLController : ControllerBase
     {
-        private MainSchema _schema;
        
 
         private readonly IMSGConfigHelper _iMSGConfigHelper;

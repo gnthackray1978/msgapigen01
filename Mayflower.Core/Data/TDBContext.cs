@@ -6,7 +6,7 @@ namespace MSGSharedData.Data
 {
     public partial class TDBContext : DbContext
     {
-        public string ConnectionString { get; set; }
+        public string ConnectionString { get; set; } = string.Empty;
 
         public TDBContext(string connectionString)
         {

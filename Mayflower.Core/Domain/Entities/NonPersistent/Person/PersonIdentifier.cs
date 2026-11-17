@@ -9,11 +9,11 @@ namespace FTMContextNet.Domain.Entities.NonPersistent.Person
     public class PersonIdentifier : IEquatable<PersonIdentifier>
     {
         public int Id { get; set; }
-        public string NameKey { get; set; }
-        public string SurnameKey { get; set; }
+        public string NameKey { get; set; } = string.Empty;
+        public string SurnameKey { get; set; } = string.Empty;
      //   public List<string> AssociatedLocations { get; set; }
 
-        public string County { get; set; }
+        public string County { get; set; } = string.Empty;
 
         public decimal Lng { get; set; }
 
@@ -21,12 +21,13 @@ namespace FTMContextNet.Domain.Entities.NonPersistent.Person
 
         public int BirthYearFrom { get; set; }
         public int BirthYearTo { get; set; }
-        public string Origin { get; set; }
-        public string Surname { get; set; }
+        public string Origin { get; set; } = string.Empty;
+        public string Surname { get; set; } = string.Empty;
 
 
-        public bool Equals(PersonIdentifier other)
+        public bool Equals(PersonIdentifier? other)
         {
+            if (other is null) return false;
             bool? validBirthDates = null;
             bool? validLocations = null;
 

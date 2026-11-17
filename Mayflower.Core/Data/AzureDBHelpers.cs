@@ -79,7 +79,7 @@ public class AzureDBHelpers : IAzureDBHelpers
         while (columns.Count > 0)
         {
             DataColumn c = columns[0];
-            c.Table.Columns.Remove(c);
+            columns.Remove(c);
 
             dataTable.Columns.Add(c);
         }

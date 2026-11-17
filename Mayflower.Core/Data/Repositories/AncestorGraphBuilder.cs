@@ -9,8 +9,8 @@ namespace MSGSharedData.Data.Services
     public class AncestorGraphBuilder
     {
         private readonly DNAContext _azureDbContext;
-        private List<FTMPersonView> _persons;
-        private List<GraphMarriage> _graphMarriages;
+        private List<FTMPersonView> _persons  = new();
+        private List<GraphMarriage> _graphMarriages  = new();
 
         public AncestorGraphBuilder(DNAContext azureDbContext)
         {
@@ -175,8 +175,8 @@ namespace MSGSharedData.Data.Services
                 results.Add(new List<AncestorNode>());
             }
 
-            AncestorNode newFather = null;
-            AncestorNode newMother = null;
+            AncestorNode? newFather = null;
+            AncestorNode? newMother = null;
 
             if (father != null)
             {
@@ -226,8 +226,8 @@ namespace MSGSharedData.Data.Services
                 results[currentGeneration].Add(newMother);
             }
 
-            fillParents(newFather, ref results, ref currentGeneration);
-            fillParents(newMother, ref results, ref currentGeneration);
+            if (newFather is not null) fillParents(newFather, ref results, ref currentGeneration);
+            if (newMother is not null) fillParents(newMother, ref results, ref currentGeneration);
         }
     }
 }

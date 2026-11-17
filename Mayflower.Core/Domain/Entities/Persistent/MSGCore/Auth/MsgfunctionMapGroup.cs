@@ -6,7 +6,7 @@
         public int? FunctionId { get; set; }
         public int? GroupId { get; set; }
 
-        public virtual Msgfunctions Function { get; set; }
-        public virtual Msggroups Group { get; set; }
+        public virtual Msgfunctions? Function { get; set; }
+        public virtual Msggroups? Group { get; set; }
     }
 }

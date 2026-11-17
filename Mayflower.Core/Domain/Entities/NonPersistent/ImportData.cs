@@ -8,7 +8,7 @@ namespace FTMContextNet.Domain.Entities.NonPersistent
         /// Made this a list of Ids as I was concerned the multiple versions of
         /// the same tree might get into the DB.
         /// </summary>
-        public List<int> CurrentId { get; set; }
+        public List<int> CurrentId { get; set; } = new();
 
         public int NextId { get; set; }
     }

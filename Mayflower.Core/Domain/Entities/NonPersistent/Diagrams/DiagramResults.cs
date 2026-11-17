@@ -2,7 +2,7 @@
 {
     public class DiagramResults<T>
     {
-        public IEnumerable<T> rows { get; set; }
+        public IEnumerable<T> rows { get; set; } = Array.Empty<T>();
 
         public int TotalRows { get; set; }
 
@@ -10,11 +10,11 @@
 
         public int MaxGenerationLength { get; set; }
 
-        public string Error { get; set; }
+        public string Error { get; set; } = string.Empty;
 
-        public string LoginInfo { get; set; }
+        public string LoginInfo { get; set; } = string.Empty;
 
-        public string Title { get; set; }
+        public string Title { get; set; } = string.Empty;
 
     }
 }

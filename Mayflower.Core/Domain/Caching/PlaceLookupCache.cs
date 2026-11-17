@@ -10,7 +10,7 @@ public class PlaceLookupCache : IPlaceLookupCache
     private readonly IPlaceNameFormatter _placeNameFormatter;
     private readonly IPlaceRepository _placeRepository;
 
-    public List<PlaceLookup> PlaceLookups { get; set; }
+    public List<PlaceLookup> PlaceLookups { get; set; } = new();
  
     public PlaceLookupCache(IPlaceRepository placeRepository, IPlaceNameFormatter placeNameFormatter)
     {
@@ -35,7 +35,7 @@ public class PlaceLookupCache : IPlaceLookupCache
         return loc >= 0;
     }
 
-    public PlaceLookup Search(string place)
+    public PlaceLookup? Search(string place)
     {
         place = _placeNameFormatter.Format(place);
 

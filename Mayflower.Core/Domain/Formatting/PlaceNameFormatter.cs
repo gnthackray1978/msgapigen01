@@ -40,7 +40,7 @@ namespace Mayflower.Core.Domain.Formatting
         /// Valid when has 3 components AND
         /// is in England or Wales
         /// </summary>
-        public string ValidateSupportedNation(string place, char placeMarker = '/')
+        public string? ValidateSupportedNation(string place, char placeMarker = '/')
         {
             var count = place.Count(c => c == placeMarker);
 

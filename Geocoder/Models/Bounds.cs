@@ -30,14 +30,14 @@ namespace GoogleMapsGeocoding.Common
         /// </summary>
         [JsonProperty("northeast")]
         [XmlElement("northeast")]
-        public Northeast Northeast { get; set; }
+        public Northeast Northeast { get; set; } = new();
 
         /// <summary>
         /// Southwest coordinate.
         /// </summary>
         [JsonProperty("southwest")]
         [XmlElement("southwest")]
-        public Southwest Southwest { get; set; }
+        public Southwest Southwest { get; set; } = new();
 
         /// <summary>
         /// Returns the bound in query string format.

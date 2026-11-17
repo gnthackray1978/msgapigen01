@@ -13,7 +13,6 @@ namespace MSGSharedData.Data.Services
 
         private readonly IMSGConfigHelper _imsConfigHelper;
         //      private readonly HttpClient _client;
-        private readonly string _apiKey;
 
         public WillListRepository(IMSGConfigHelper imsConfigHelper)
         {
@@ -29,7 +28,8 @@ namespace MSGSharedData.Data.Services
             {
                 var a = new WillsContext(_imsConfigHelper.MSGGenDB01);
 
-                var app = a.LincsWills.FirstOrDefault(fi => fi.Id == id);
+                var app = a.LincsWills.FirstOrDefault(fi => fi.Id == id)
+                    ?? throw new KeyNotFoundException($"Will {id} was not found.");
 
                 will = new Will()
                 {

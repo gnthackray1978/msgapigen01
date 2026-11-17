@@ -1,1 +1,2 @@
-﻿public record Payload(string? Error);
+﻿#nullable enable
+public record Payload(string? Error);

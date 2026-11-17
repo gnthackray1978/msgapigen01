@@ -37,8 +37,8 @@ namespace FTMContextNet.Domain.Entities.Persistent.Cache
 
         public int Id { get; set; }
         public int PersonCount { get; set; }
-        public string Origin { get; set; }
-        public string Name { get; set; }
+        public string Origin { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
         public int CM { get; set; }
 
         public bool Located { get; set; }
@@ -66,8 +66,9 @@ namespace FTMContextNet.Domain.Entities.Persistent.Cache
         }
 
         //Function to implement Equals
-        public bool Equals(TreeRecord other)
+        public bool Equals(TreeRecord? other)
         {
+            if (other is null) return false;
             if (this.Id != other.Id) return false;
             if (this.PersonCount != other.PersonCount) return false;
             if (this.Origin != other.Origin) return false;
@@ -81,8 +82,9 @@ namespace FTMContextNet.Domain.Entities.Persistent.Cache
         }
 
         //Function to implement Equals
-        public override bool Equals(object obj)
+        public override bool Equals(object? obj)
         {
+            if (obj is null) return false;
             return this.Equals(obj as TreeRecord);
         }
     }

@@ -15,22 +15,22 @@ namespace GoogleMapsGeocoding.Common
     {
         [JsonProperty("address_components")]
         [XmlElement("address_component")]
-        public AddressComponent[] AddressComponents { get; set; }
+        public AddressComponent[] AddressComponents { get; set; } = Array.Empty<AddressComponent>();
 
         [JsonProperty("formatted_address")]
         [XmlElement("formatted_address")]
-        public string FormattedAddress { get; set; }
+        public string FormattedAddress { get; set; } = string.Empty;
 
         [JsonProperty("geometry")]
         [XmlElement("geometry")]
-        public Geometry Geometry { get; set; }
+        public Geometry Geometry { get; set; } = new();
 
         [JsonProperty("place_id")]
         [XmlElement("place_id")]
-        public string PlaceId { get; set; }
+        public string PlaceId { get; set; } = string.Empty;
 
         [JsonProperty("types")]
         [XmlElement("type")]
-        public string[] Types { get; set; }
+        public string[] Types { get; set; } = Array.Empty<string>();
     }
 }

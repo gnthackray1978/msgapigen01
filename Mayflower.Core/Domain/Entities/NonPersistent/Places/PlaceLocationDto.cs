@@ -3,8 +3,8 @@ namespace Mayflower.Core.Domain.Entities.NonPersistent.Places;
 public class PlaceLocationDto
 {
     public int Id { get; set; }
-    public string BirthLat { get; set; }
-    public string BirthLong { get; set; }
-    public string AltLat { get; set; }
-    public string AltLong { get; set; }
+    public string BirthLat { get; set; } = string.Empty;
+    public string BirthLong { get; set; } = string.Empty;
+    public string AltLat { get; set; } = string.Empty;
+    public string AltLong { get; set; } = string.Empty;
 }

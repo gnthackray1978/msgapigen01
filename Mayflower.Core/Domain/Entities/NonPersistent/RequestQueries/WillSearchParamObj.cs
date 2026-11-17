@@ -13,18 +13,18 @@ namespace MSGSharedData.Domain.Entities.NonPersistent.RequestQueries
         //public string LoginInfo { get; set; }
 
 
-        public string RefArg { get; set; }
+        public string RefArg { get; set; } = string.Empty;
 
-        public string Desc { get; set; }
+        public string Desc { get; set; } = string.Empty;
 
-        public string Place { get; set; }
+        public string Place { get; set; } = string.Empty;
 
-        public string Surname { get; set; }
+        public string Surname { get; set; } = string.Empty;
         public int Limit { get; set; }
         public int Offset { get; set; }
 
-        public string SortColumn { get; set; }
-        public string SortOrder { get; set; }
+        public string SortColumn { get; set; } = string.Empty;
+        public string SortOrder { get; set; } = string.Empty;
 
         public int YearStart { get; set; }
         public int YearEnd { get; set; }

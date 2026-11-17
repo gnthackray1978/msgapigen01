@@ -10,7 +10,7 @@ namespace MSGSharedData.Data
 {
     public partial class DNAContext : DbContext
     {
-        public string ConnectionString { get; set; }
+        public string ConnectionString { get; set; } = string.Empty;
 
         public DNAContext(string connectionString)
         {
@@ -58,7 +58,7 @@ namespace MSGSharedData.Data
                     typeof(decimal),
                     typeof(decimal),
                     typeof(double)
-                }))
+                }) ?? throw new InvalidOperationException("The east_or_west database function was not found."))
     .HasName("east_or_west");
 
 
@@ -174,7 +174,7 @@ namespace MSGSharedData.Data
             var origins = heatMapSearch.GetOrigins();
 
             string commandText = "";
-            string originString = "";
+
             string commonQry = "DirectAncestor = 1 AND (lat<> 0 and lng <> 0) and (yearStart > @yearStart and yearStart < @yearEnd) GROUP BY lat, lng";
 
             if (origins.Count == 0)
@@ -185,7 +185,7 @@ namespace MSGSharedData.Data
             else
             {
                 string originsQry = "";
-                int originCounter = 0;
+
 
                 //todo fix to use param not string!
                 origins.ForEach(i =>

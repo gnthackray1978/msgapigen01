@@ -15,10 +15,10 @@ namespace GoogleMapsGeocoding.Common
     {
         [JsonProperty("northeast")]
         [XmlElement("northeast")]
-        public Northeast Northeast { get; set; }
+        public Northeast Northeast { get; set; } = new();
 
         [JsonProperty("southwest")]
         [XmlElement("southwest")]
-        public Southwest Southwest { get; set; }
+        public Southwest Southwest { get; set; } = new();
     }
 }

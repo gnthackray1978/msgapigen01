@@ -13,7 +13,6 @@ namespace MSGSharedData.Data.Services
     public class DNAAnalyseRepository: IDNAAnalyseListRepository
     {
         private readonly IMSGConfigHelper _imsConfigHelper;
-        private readonly string _apiKey;
 
         public DNAAnalyseRepository(IMSGConfigHelper imsConfigHelper)
         {
@@ -191,27 +190,25 @@ namespace MSGSharedData.Data.Services
             Func<double?, double?, string> mergeDoublesToString = (m, a) =>
             {
 
-                if (a.Value == 0 && m.Value != 0)
-                    return m.ToString();
-
-                return a.ToString();
+                if (a.GetValueOrDefault() == 0 && m.GetValueOrDefault() != 0)
+                    return m.GetValueOrDefault().ToString();
+                return a.GetValueOrDefault().ToString();
             };
 
             Func<double?, double?, double> mergeDoubles = (m, a) =>
             {
 
-                if (a.Value == 0 && m.Value != 0)
-                    return m.Value;
+                if (a.GetValueOrDefault() == 0 && m.GetValueOrDefault() != 0)
+                    return m.GetValueOrDefault();
 
-                return a.Value;
+                return a.GetValueOrDefault();
             };
 
             Func<string, string, string> mergeLocations = (m, a) =>
             {
 
                 if (!string.IsNullOrEmpty(m) && string.IsNullOrEmpty(a))
-                    return m.ToString();
-
+                    return m;
                 return a ?? "";
             };
 

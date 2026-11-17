@@ -9,19 +9,19 @@ namespace Mayflower.Core.Domain.Entities.Persistent.Places
 
         public int AltId { get; set; }
 
-        public string Name { get; set; }
-        public string NameFormatted { get; set; }
-        public string JSONResult { get; set; }
-        public string County { get; set; }
-        public string Country { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string NameFormatted { get; set; } = string.Empty;
+        public string JSONResult { get; set; } = string.Empty;
+        public string County { get; set; } = string.Empty;
+        public string Country { get; set; } = string.Empty;
         public bool Searched { get; set; }
 
         public bool BadData { get; set; }
 
-        public string Lat { get; set; }
-        public string Long { get; set; }
+        public string Lat { get; set; } = string.Empty;
+        public string Long { get; set; } = string.Empty;
 
-        public string Src { get; set; }
+        public string Src { get; set; } = string.Empty;
 
         public DateTime DateCreated { get; set; }
 
@@ -49,8 +49,9 @@ namespace Mayflower.Core.Domain.Entities.Persistent.Places
         
        
         // function to compare the properties of 2 PlaceCache objects
-        public bool Equals(PlaceCache other)
+        public bool Equals(PlaceCache? other)
         {
+            if (other is null) return false;
             if (other == null)
                 return false;
 

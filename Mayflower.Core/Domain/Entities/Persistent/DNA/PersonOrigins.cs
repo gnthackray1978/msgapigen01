@@ -6,7 +6,7 @@ namespace FTMContextNet.Domain.Entities.Persistent.Cache
     {
         public int Id { get; set; }
         public int PersonId { get; set; }
-        public string Origin { get; set; }
+        public string Origin { get; set; } = string.Empty;
         public bool DirectAncestor { get; set; }
         public int ImportId { get; set; }
         public int UserId { get; set; }
@@ -28,8 +28,9 @@ namespace FTMContextNet.Domain.Entities.Persistent.Cache
         }
 
         //Function to implement Equals
-        public bool Equals(PersonOrigins other)
+        public bool Equals(PersonOrigins? other)
         {
+            if (other is null) return false;
             if (this.Id != other.Id) return false;
             if (this.PersonId != other.PersonId) return false;
             if (this.Origin != other.Origin) return false;
@@ -41,8 +42,9 @@ namespace FTMContextNet.Domain.Entities.Persistent.Cache
         }
 
         //Function to implement Equals
-        public override bool Equals(object obj)
+        public override bool Equals(object? obj)
         {
+            if (obj is null) return false;
             return this.Equals(obj as PersonOrigins);
         }
     }

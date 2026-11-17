@@ -5,7 +5,7 @@ using FTMContextNet.Domain.Entities.NonPersistent.Matches;
 namespace FTMContextNet.Domain.Collections.Grouping
 {
     public class Group {
-        public string IncludedTrees { get; set; }
+        public string IncludedTrees { get; set; } = string.Empty;
         
         public int Id { get; set; }
 

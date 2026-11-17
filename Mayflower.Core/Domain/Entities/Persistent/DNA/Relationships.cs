@@ -24,13 +24,13 @@ namespace FTMContextNet.Domain.Entities.Persistent.Cache
 
         public int BrideId { get; set; }
 
-        public string Origin { get; set; }
+        public string Origin { get; set; } = string.Empty;
 
-        public string Location { get; set; }
+        public string Location { get; set; } = string.Empty;
 
-        public string Notes { get; set; }
+        public string Notes { get; set; } = string.Empty;
 
-        public string DateStr { get; set; }
+        public string DateStr { get; set; } = string.Empty;
 
         public int Year { get; set; }
 
@@ -59,8 +59,9 @@ namespace FTMContextNet.Domain.Entities.Persistent.Cache
         }
 
         //Function to implement Equals
-        public bool Equals(Relationships other)
+        public bool Equals(Relationships? other)
         {
+            if (other is null) return false;
             if (this.Id != other.Id) return false;
             if (this.GroomId != other.GroomId) return false;
             if (this.BrideId != other.BrideId) return false;
@@ -76,8 +77,9 @@ namespace FTMContextNet.Domain.Entities.Persistent.Cache
         }
 
         //Function to implement Equals
-        public override bool Equals(object obj)
+        public override bool Equals(object? obj)
         {
+            if (obj is null) return false;
             return this.Equals(obj as Relationships);
         }
     }

@@ -5,7 +5,7 @@ namespace MSGSharedData.Data
 {
     public partial class MSGCoreContext : DbContext
     {
-        public string ConnectionString { get; set; }
+        public string ConnectionString { get; set; } = string.Empty;
 
         public MSGCoreContext(string connectionString)
         {

@@ -16,11 +16,11 @@ namespace GoogleMapsGeocoding.Common
     {
         [JsonProperty("results")]
         [XmlElement("result")]
-        public Result[] Results { get; set; }
+        public Result[] Results { get; set; } = Array.Empty<Result>();
 
         [JsonProperty("status")]
         [XmlElement("status")]
-        public string Status { get; set; }
+        public string Status { get; set; } = string.Empty;
 
         public string Error { get; set; } = "";
 
@@ -52,7 +52,7 @@ namespace GoogleMapsGeocoding.Common
                 foreach (var ac in result.AddressComponents)
                 {
 
-                    bool isMissing = false;
+
 
                     foreach (var comp in ac.Types)
                     {

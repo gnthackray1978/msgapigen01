@@ -4,17 +4,17 @@
     {
         public int Id { get; set; }
 
-        public string Name { get; set; }
+        public string Name { get; set; } = string.Empty;
 
-        public string PageName { get; set; }
+        public string PageName { get; set; } = string.Empty;
 
         public int ApplicationId { get; set; }
 
-        public string PageTitle { get; set; }
+        public string PageTitle { get; set; } = string.Empty;
 
-        public string Description { get; set; }
+        public string Description { get; set; } = string.Empty;
 
-        public string Error { get; set; }
+        public string Error { get; set; } = string.Empty;
 
     }
 

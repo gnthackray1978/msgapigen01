@@ -12,7 +12,7 @@ namespace GoogleMapsGeocoding
 {
     public class Geocoder : IGeocoder
     {
-        private string apiKey;
+        private string apiKey  = string.Empty;
 
         public string ApiKey
         {
@@ -63,7 +63,7 @@ namespace GoogleMapsGeocoding
         {
             string response = ReverseGeocode(latitude, longitude, ResponseFormat.JSON);
 
-            return JsonConvert.DeserializeObject<GeocodeResponse>(response);
+            return FromJson(response);
         }
 
         /// <summary>
@@ -75,7 +75,7 @@ namespace GoogleMapsGeocoding
         {
             string response = Geocode(address, ResponseFormat.JSON);
 
-            return JsonConvert.DeserializeObject<GeocodeResponse>(response);
+            return FromJson(response);
         }
 
         /// <summary>
@@ -88,7 +88,8 @@ namespace GoogleMapsGeocoding
             var xs = new XmlSerializer(typeof(GeocodeResponse));
             using (var ms = new MemoryStream(Encoding.UTF8.GetBytes(xml)))
             {
-                return (GeocodeResponse)xs.Deserialize(ms);
+                return xs.Deserialize(ms) as GeocodeResponse
+                    ?? throw new InvalidOperationException("The geocoding XML response was empty.");
             }
         }
 
@@ -99,7 +100,8 @@ namespace GoogleMapsGeocoding
         /// <returns>GeocodeResponse object</returns>
         public GeocodeResponse FromJson(string json)
         {
-            return JsonConvert.DeserializeObject<GeocodeResponse>(json);
+            return JsonConvert.DeserializeObject<GeocodeResponse>(json)
+                ?? throw new InvalidOperationException("The geocoding JSON response was empty.");
         }
 
         private string BuildGoogleRequest(ResponseFormat responseFormat, RequestParam requestParamType, string requestParamString)
@@ -118,12 +120,11 @@ namespace GoogleMapsGeocoding
 
         }
 
+        private static readonly System.Net.Http.HttpClient HttpClient = new();
+
         private string GetGoogleResponse(string uri)
         {
-            using (var wc = new WebClient())
-            {
-                return wc.DownloadString(new Uri(uri));
-            }
+            return HttpClient.GetStringAsync(new Uri(uri)).GetAwaiter().GetResult();
         }
 
         private string GetResponsTypeStringParam(ResponseFormat responseFormat)

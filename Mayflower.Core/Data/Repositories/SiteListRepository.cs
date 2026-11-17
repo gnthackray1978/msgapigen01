@@ -10,7 +10,6 @@ namespace MSGSharedData.Data.Services
     {
 
         private readonly IMSGConfigHelper _imsConfigHelper;
-        private readonly string _apiKey;
 
         public SiteListRepository(IMSGConfigHelper imsConfigHelper)
         {
@@ -27,7 +26,8 @@ namespace MSGSharedData.Data.Services
 
                 var pageList = a.MsgPages.ToList();
 
-                var app = a.Msgapplications.FirstOrDefault(fi => fi.Id == id);
+                var app = a.Msgapplications.FirstOrDefault(fi => fi.Id == id)
+                    ?? throw new KeyNotFoundException($"Site {id} was not found.");
 
                 var page = pageList.FirstOrDefault(p => p.Id == app.DefaultPage);
 
@@ -36,8 +36,8 @@ namespace MSGSharedData.Data.Services
                     Id = app.Id,
                     Name = app.ApplicationName,
                     Description = app.Description,
-                    DefaultPageName = page.Name,
-                    DefaultPageTitle = page.Title
+                    DefaultPageName = page?.Name ?? string.Empty,
+                    DefaultPageTitle = page?.Title ?? string.Empty
 
                 };
 
@@ -84,8 +84,8 @@ namespace MSGSharedData.Data.Services
                             Id = app.Id,
                             Name = app.ApplicationName,
                             Description = app.Description,
-                            DefaultPageName = page.Name,
-                            DefaultPageTitle = page.Title
+                            DefaultPageName = page?.Name ?? string.Empty,
+                            DefaultPageTitle = page?.Title ?? string.Empty
                         });
 
                     }

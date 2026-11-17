@@ -4,6 +4,6 @@ public class ADBParishData
 {
     public int Id { get; set; }
     public int ParishId { get; set; }
-    public string ParishDataString { get; set; }
+    public string ParishDataString { get; set; } = string.Empty;
 
 }

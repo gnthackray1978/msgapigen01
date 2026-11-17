@@ -227,7 +227,7 @@ namespace MSGSharedData.Data.Services
             return flattenedResults;
         }
 
-        private DescendantNode getAncestorFromGraph(List<List<DescendantNode>> destination, int personId)
+        private DescendantNode? getAncestorFromGraph(List<List<DescendantNode>> destination, int personId)
         {
             return destination.SelectMany(gen => gen).FirstOrDefault(person => person.PersonId == personId);
         }
@@ -260,6 +260,7 @@ namespace MSGSharedData.Data.Services
             }
             // does tree already contain this person somewhere? if so what generation.
 
+            if (person1 is null) return;
             currentGeneration = person1.GenerationIdx + 1;
 
             if (currentGeneration >= destination.Count)

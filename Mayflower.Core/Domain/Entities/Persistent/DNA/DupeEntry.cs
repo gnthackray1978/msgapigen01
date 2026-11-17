@@ -7,13 +7,13 @@ namespace FTMContextNet.Domain.Entities.Persistent.Cache
     {
         public int Id { get; set; }
         public int PersonId { get; set; }
-        public string Ident { get; set; }
-        public string Origin { get; set; }
+        public string Ident { get; set; } = string.Empty;
+        public string Origin { get; set; } = string.Empty;
         public int YearStart { get; set; }
         public int YearEnd { get; set; }
-        public string Location { get; set; }
-        public string FirstName { get; set; }
-        public string Surname { get; set; }
+        public string Location { get; set; } = string.Empty;
+        public string FirstName { get; set; } = string.Empty;
+        public string Surname { get; set; } = string.Empty;
 
         public int ImportId { get; set; }
 
@@ -43,8 +43,9 @@ namespace FTMContextNet.Domain.Entities.Persistent.Cache
             }
         }
         //Function to implement Equals
-        public bool Equals(DupeEntry other)
+        public bool Equals(DupeEntry? other)
         {
+            if (other is null) return false;
             if (this.Id != other.Id) return false;
             if (this.PersonId != other.PersonId) return false;
             if (this.Ident != other.Ident) return false;
@@ -62,8 +63,9 @@ namespace FTMContextNet.Domain.Entities.Persistent.Cache
         }
 
         //Function to implement Equals
-        public override bool Equals(object obj)
+        public override bool Equals(object? obj)
         {
+            if (obj is null) return false;
             return this.Equals(obj as DupeEntry);
         }
 

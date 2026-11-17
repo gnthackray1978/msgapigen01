@@ -2,7 +2,7 @@ namespace MSGSharedData.Domain.Entities.NonPersistent
 {
     public class Results<T>
     {
-        public IEnumerable<T> rows { get; set; }
+        public IEnumerable<T> rows { get; set; } = Array.Empty<T>();
         public int Page { get; set; }
 
         public int total_rows { private get; set; }

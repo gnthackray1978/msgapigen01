@@ -11,14 +11,14 @@ namespace GoogleMapsGeocoding.Common
     {
         [JsonProperty("long_name")]
         [XmlElement("long_name")]
-        public string LongName { get; set; }
+        public string LongName { get; set; } = string.Empty;
 
         [JsonProperty("short_name")]
         [XmlElement("short_name")]
-        public string ShortName { get; set; }
+        public string ShortName { get; set; } = string.Empty;
 
         [JsonProperty("types")]
         [XmlElement("type")]
-        public string[] Types { get; set; }
+        public string[] Types { get; set; } = Array.Empty<string>();
     }
 }

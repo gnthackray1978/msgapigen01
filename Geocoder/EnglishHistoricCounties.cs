@@ -105,13 +105,13 @@ public class EnglishHistoricCounties
 
     public static string Match(IEnumerable<string> places)
     {
-        if (places == null || !places.Any()) return null;
+        if (places == null || !places.Any()) return string.Empty;
 
         var r = GetLowerCase.FirstOrDefault(c => places
             .Select(s => s.ToLower().Trim())
             .Any(p => c.Contains(p)));
 
-        return Capitalize(r);
+        return r is null ? string.Empty : Capitalize(r);
     }
 
     public static string Match(string place)
@@ -127,7 +127,7 @@ public class EnglishHistoricCounties
             .Select(s => s.ToLower().Trim())
             .Any(p => c.Contains(p)));
 
-        return Capitalize(r);
+        return r is null ? string.Empty : Capitalize(r);
     }
 
     public static List<string> FromPlaceList(IEnumerable<string> places)

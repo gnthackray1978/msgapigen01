@@ -4,14 +4,14 @@ public class PersonLocation
 {
     public int Id { get; set; }
 
-    public string Location { get; set; }
+    public string Location { get; set; } = string.Empty;
 
-    public string AltLocation { get; set; }
+    public string AltLocation { get; set; } = string.Empty;
 
-    public string Lat { get; set; }
-    public string Lng { get; set; }
+    public string Lat { get; set; } = string.Empty;
+    public string Lng { get; set; } = string.Empty;
 
 
-    public string AltLat { get; set; }
-    public string AltLng { get; set; }
+    public string AltLat { get; set; } = string.Empty;
+    public string AltLng { get; set; } = string.Empty;
 }

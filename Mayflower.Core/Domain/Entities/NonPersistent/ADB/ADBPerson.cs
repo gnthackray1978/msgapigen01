@@ -6,37 +6,37 @@
         public int MotherId { get; set; }
         public int FatherId { get; set; }
         public bool IsMale { get; set; }
-        public string ChristianName { get; set; }
-        public string Surname { get; set; }
-        public string BirthLocation { get; set; }
-        public string BirthDateStr { get; set; }
-        public string BaptismDateStr { get; set; }
-        public string DeathDateStr { get; set; }
-        public string DeathLocation { get; set; }
-        public string FatherChristianName { get; set; }
-        public string FatherSurname { get; set; }
-        public string MotherChristianName { get; set; }
-        public string MotherSurname { get; set; }
-        public string Notes { get; set; }
-        public string Source { get; set; }
+        public string ChristianName { get; set; } = string.Empty;
+        public string Surname { get; set; } = string.Empty;
+        public string BirthLocation { get; set; } = string.Empty;
+        public string BirthDateStr { get; set; } = string.Empty;
+        public string BaptismDateStr { get; set; } = string.Empty;
+        public string DeathDateStr { get; set; } = string.Empty;
+        public string DeathLocation { get; set; } = string.Empty;
+        public string FatherChristianName { get; set; } = string.Empty;
+        public string FatherSurname { get; set; } = string.Empty;
+        public string MotherChristianName { get; set; } = string.Empty;
+        public string MotherSurname { get; set; } = string.Empty;
+        public string Notes { get; set; } = string.Empty;
+        public string Source { get; set; } = string.Empty;
         public int BirthInt { get; set; }
         public int BapInt { get; set; }
         public int DeathInt { get; set; }
-        public string DeathCounty { get; set; }
-        public string BirthCounty { get; set; }
+        public string DeathCounty { get; set; } = string.Empty;
+        public string BirthCounty { get; set; } = string.Empty;
         public DateTime DateAdded { get; set; }
         public DateTime DateLastEdit { get; set; }
-        public string OrigSurname { get; set; }
-        public string OrigFatherSurname { get; set; }
-        public string OrigMotherSurname { get; set; }
-        public string Occupation { get; set; }
-        public string ReferenceLocation { get; set; }
-        public string ReferenceDateStr { get; set; }
+        public string OrigSurname { get; set; } = string.Empty;
+        public string OrigFatherSurname { get; set; } = string.Empty;
+        public string OrigMotherSurname { get; set; } = string.Empty;
+        public string Occupation { get; set; } = string.Empty;
+        public string ReferenceLocation { get; set; } = string.Empty;
+        public string ReferenceDateStr { get; set; } = string.Empty;
         public int ReferenceDateInt { get; set; }
-        public string SpouseName { get; set; }
-        public string SpouseSurname { get; set; }
-        public string FatherOccupation { get; set; }
-        public string UniqueRef { get; set; }
+        public string SpouseName { get; set; } = string.Empty;
+        public string SpouseSurname { get; set; } = string.Empty;
+        public string FatherOccupation { get; set; } = string.Empty;
+        public string UniqueRef { get; set; } = string.Empty;
         public int TotalEvents { get; set; }
         public int EventPriority { get; set; }
         public int EstBirthYearInt { get; set; }

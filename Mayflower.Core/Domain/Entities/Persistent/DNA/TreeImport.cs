@@ -6,11 +6,11 @@ namespace FTMContextNet.Domain.Entities.Persistent.Cache;
 public partial class TreeImport: IEquatable<TreeImport>
 {
     public int Id { get; set; }
-    public string DateImported { get; set; }
+    public string DateImported { get; set; } = string.Empty;
 
-    public string FileSize { get; set; }
+    public string FileSize { get; set; } = string.Empty;
 
-    public string FileName { get; set; }
+    public string FileName { get; set; } = string.Empty;
 
     public DateTime? PersonsProcessed { get; set; }
 
@@ -49,8 +49,9 @@ public partial class TreeImport: IEquatable<TreeImport>
     }
 
     //Function to implement Equals
-    public bool Equals(TreeImport other)
+    public bool Equals(TreeImport? other)
     {
+            if (other is null) return false;
         if (this.Id != other.Id) return false;
         if (this.DateImported != other.DateImported) return false;
         if (this.FileSize != other.FileSize) return false;
@@ -70,8 +71,9 @@ public partial class TreeImport: IEquatable<TreeImport>
     }
 
     //Function to implement Equals
-    public override bool Equals(object obj)
+    public override bool Equals(object? obj)
     {
+            if (obj is null) return false;
         return this.Equals(obj as TreeImport);
     }
 }

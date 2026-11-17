@@ -6,7 +6,7 @@ namespace FTMContextNet.Domain.Entities.Persistent.Cache
     {
         public int Id { get; set; }
 
-        public string GroupName { get; set; }
+        public string GroupName { get; set; } = string.Empty;
 
         public int GroupId { get; set; } 
 
@@ -29,8 +29,9 @@ namespace FTMContextNet.Domain.Entities.Persistent.Cache
         }
 
         //Function to implement Equals
-        public bool Equals(TreeGroups other)
+        public bool Equals(TreeGroups? other)
         {
+            if (other is null) return false;
             if (this.Id != other.Id) return false;
             if (this.GroupName != other.GroupName) return false;
             if (this.ImportId != other.ImportId) return false;
@@ -40,8 +41,9 @@ namespace FTMContextNet.Domain.Entities.Persistent.Cache
         }
 
         //Function to implement Equals
-        public override bool Equals(object obj)
+        public override bool Equals(object? obj)
         {
+            if (obj is null) return false;
             return this.Equals(obj as TreeGroups);
         }
     }

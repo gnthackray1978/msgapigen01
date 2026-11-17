@@ -12,9 +12,11 @@ namespace FTMContextNet.Domain.ExtensionMethods
         {
             Type type = instance.GetType();
             BindingFlags bindingAttr = BindingFlags.NonPublic | BindingFlags.Instance;
-            MethodInfo method = type.GetMethod(methodName, bindingAttr);
+            MethodInfo method = type.GetMethod(methodName, bindingAttr)
+                ?? throw new MissingMethodException(type.FullName, methodName);
 
-            return (TReturn)method.Invoke(instance, parameters);
+            return (TReturn)(method.Invoke(instance, parameters)
+                ?? throw new InvalidOperationException($"Method {methodName} returned null."));
         }
     }
 }

@@ -17,27 +17,27 @@ namespace GoogleMapsGeocoding.Common
         /// <summary>
         /// Matches all the administrative_area levels.
         /// </summary>
-        public string AdministravieArea { get; set; }
+        public string AdministravieArea { get; set; } = string.Empty;
 
         /// <summary>
         /// Matches a country name or a two letter ISO 3166-1 country code
         /// </summary>
-        public string Country { get; set; }
+        public string Country { get; set; } = string.Empty;
 
         /// <summary>
         /// Matches against both locality and sublocality types.
         /// </summary>
-        public string Locality { get; set; }
+        public string Locality { get; set; } = string.Empty;
 
         /// <summary>
         /// Matches postal_code and postal_code_prefix.
         /// </summary>
-        public string PostalCode { get; set; }
+        public string PostalCode { get; set; } = string.Empty;
 
         /// <summary>
         /// Matches long or short name of a route.
         /// </summary>
-        public string Route { get; set; }
+        public string Route { get; set; } = string.Empty;
 
         /// <summary>
         /// Returns the filter in query string format.

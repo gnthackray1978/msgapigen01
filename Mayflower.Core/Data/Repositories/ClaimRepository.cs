@@ -12,7 +12,6 @@ namespace MSGSharedData.Data.Services
         private List<MSGClaim> _sites = new List<MSGClaim>();
         private readonly IMSGConfigHelper _imsConfigHelper;
         //private readonly HttpClient _client;
-        private readonly string _apiKey;
 
         public ClaimRepository(IMSGConfigHelper imsConfigHelper)
         {
@@ -53,7 +52,7 @@ namespace MSGSharedData.Data.Services
 
 
 
-                int idx = 0;
+
                 var a = new MSGCoreContext(_imsConfigHelper.MSGGenDB01);
 
                 if (user != null)
@@ -83,9 +82,9 @@ namespace MSGSharedData.Data.Services
                 if (appList.Contains(value))
                     return true;
             }
-            catch (Exception e)
+            catch (Exception)
             {
-                throw e;
+                throw;
             }
 
             
@@ -101,7 +100,7 @@ namespace MSGSharedData.Data.Services
 
             try
             {
-                int idx = 0;
+
                 string userId = "";
 
                 foreach (var n in user.Claims)
@@ -122,9 +121,9 @@ namespace MSGSharedData.Data.Services
                 }
 
             }
-            catch (Exception e)
+            catch (Exception)
             {
-                throw e;
+                throw;
             }
 
 
@@ -160,24 +159,24 @@ namespace MSGSharedData.Data.Services
 
             try
             {
-                int idx = 0;
+
 
                 foreach (var c in user.Claims)
                 {
                     _sites.Add(new MSGClaim()
                     {
-                        Id = idx,
+                        Id = _sites.Count,
                         Type = c.Type,
                         Name = c.Issuer,
-                        Subject = c.Subject?.Name,
+                        Subject = c.Subject?.Name ?? string.Empty,
                         Value = c.Value
                     });
 
                 }
             }
-            catch (Exception e)
+            catch (Exception)
             {
-                throw e;
+                throw;
             }
 
             results.rows = _sites;

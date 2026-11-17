@@ -8,9 +8,9 @@ namespace FTMContextNet.Application.Models.Create
 {
     public class CreateImportModel
     {
-        public string FileName { get; set; }
+        public string FileName { get; set; } = string.Empty;
 
-        public string FileSize { get; set; }
+        public string FileSize { get; set; } = string.Empty;
 
         public bool Selected { get; set; }
         
