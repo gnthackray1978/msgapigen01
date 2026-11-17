@@ -1,18 +1,11 @@
-﻿"use strict";
+"use strict";
 
 function PlaceObj(webConsole) {
     this.console = webConsole;
     this.count = 0;
     this.failures = [];
     this.data;
-    this.rootPath = '.';
-
-    let isDev = false;
-
-//    if (!isDev)
-       // this.rootPath = 'https://msgapiinput01.azurewebsites.net';
-
-    this.rootPath = 'https://localhost:44347';
+    this.rootPath = window.location.origin;
 }
 
 PlaceObj.prototype = {

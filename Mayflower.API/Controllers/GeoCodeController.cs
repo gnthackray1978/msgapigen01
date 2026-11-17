@@ -88,6 +88,14 @@ namespace Api.Controllers
 
             return this.ConvertResult(r);
         }
+
+        [HttpPost]
+        public async Task<IActionResult> Post([FromBody] GeoCodeResultModel value)
+        {
+            var result = await _mediator.Send(new UpdatePlaceGeoDataCommand(value.Amount, value.Delay),
+                HttpContext.RequestAborted);
+            return this.ConvertResult(result);
+        }
         
     }
 }

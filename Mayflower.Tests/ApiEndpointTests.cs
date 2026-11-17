@@ -1,0 +1,63 @@
+using Api.Controllers;
+using Api.Hub;
+using Api;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
+using Xunit;
+
+namespace Mayflower.Tests;
+
+public class ApiEndpointTests
+{
+    [Fact]
+    public async Task MergedHost_PreservesBothHostsRoutesWithoutAmbiguousActions()
+    {
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+        {
+            EnvironmentName = "Testing",
+            ApplicationName = typeof(GedController).Assembly.GetName().Name
+        });
+        builder.Services.AddControllers().AddApplicationPart(typeof(GedController).Assembly);
+        builder.Services.AddSignalR();
+        builder.Services.AddAuthentication();
+        builder.Services.AddAuthorization();
+        builder.Services.AddCors(options => options.AddPolicy("default", policy => policy.AllowAnyOrigin()));
+        builder.Services.AddGraphQLServer().AddQueryType(descriptor =>
+            descriptor.Name("Query").Field("ping").Resolve(_ => new ValueTask<object>("pong")));
+        await using var app = builder.Build();
+        app.SetupMiddleware();
+
+        var endpoints = ((IEndpointRouteBuilder)app).DataSources
+            .SelectMany(source => source.Endpoints).OfType<RouteEndpoint>().ToList();
+
+        var expected = new[]
+        {
+            ("POST", "ged/add"), ("PUT", "ged/select"),
+            ("DELETE", "ged/delete/{importId}"), ("DELETE", "ged/delete"),
+            ("GET", "ged/status"), ("GET", "ged/selection"),
+            ("GET", "info/people"), ("GET", "info/places"), ("GET", "info/gedfiles"),
+            ("POST", "data/persons/locations"), ("PUT", "data/persons/locations"),
+            ("POST", "data/persons/add"), ("POST", "data/dupes"), ("POST", "data/persons/csv"),
+            ("GET", "geocode"), ("PUT", "geocode"), ("POST", "geocode"),
+            ("POST", "geocode/encode"), ("GET", "api/identity")
+        };
+
+        foreach (var (method, path) in expected)
+        {
+            var matches = endpoints.Where(endpoint =>
+                string.Equals(endpoint.RoutePattern.RawText?.Trim('/'), path,
+                    StringComparison.OrdinalIgnoreCase) &&
+                (endpoint.Metadata.GetMetadata<HttpMethodMetadata>() is not { } methods ||
+                    methods.HttpMethods.Contains(method))).ToList();
+            Assert.True(matches.Count == 1, $"Expected one {method} /{path}, found {matches.Count}.");
+        }
+
+        Assert.Contains(endpoints, endpoint => string.Equals(
+            endpoint.RoutePattern.RawText?.Trim('/'), "hub/MsgNotificationHub/negotiate",
+            StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(endpoints, endpoint =>
+            endpoint.RoutePattern.RawText?.Trim('/').StartsWith("graphql", StringComparison.OrdinalIgnoreCase) == true);
+    }
+}

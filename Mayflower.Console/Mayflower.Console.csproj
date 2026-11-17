@@ -11,7 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\API\Api.csproj" />
+    <ProjectReference Include="..\Mayflower.API\Mayflower.API.csproj" />
   </ItemGroup>
 
 </Project>

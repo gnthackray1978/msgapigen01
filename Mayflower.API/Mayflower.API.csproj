@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net7.0</TargetFramework>
+    <RootNamespace>Api</RootNamespace>
     <UserSecretsId>47b571fd-f1a8-4ed6-acf4-9da274f9b60d</UserSecretsId>
   </PropertyGroup>
 

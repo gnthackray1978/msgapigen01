@@ -1,6 +1,6 @@
 # Import people from CSV
 
-`POST /data/persons/csv?fileName=people.csv` in **API and ImportAPI** accepts a UTF-8 CSV
+`POST /data/persons/csv?fileName=people.csv` in **Mayflower.API** accepts a UTF-8 CSV
 as the raw request body (`Content-Type: text/csv` or `application/octet-stream`).
 Do not wrap the file in JSON or multipart form data. This avoids ASP.NET form
 buffering for large files. The endpoint permits up to 1 GiB per request and uses
@@ -12,9 +12,8 @@ curl.exe --fail-with-body -X POST "https://localhost:<port>/data/persons/csv?fil
 
 The endpoint uses the existing `IAuth.GetUser()` service, as the GED import
 handlers do. A negative user ID returns HTTP 401. It does not accept a user ID
-from the request. ImportAPI currently has no bearer authentication middleware;
-this change preserves the existing identity arrangement rather than introducing
-a separate login scheme. Configure that arrangement before exposing the service.
+from the request. The merged host retains API's bearer authentication middleware
+and the existing identity service used by the import handlers.
 
 Successful response (HTTP 200):
 

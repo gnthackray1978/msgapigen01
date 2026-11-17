@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.7.34031.279
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Api", "API\Api.csproj", "{14F85E87-A681-44FA-99D5-BEDA2050BCB2}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Mayflower.API", "Mayflower.API\Mayflower.API.csproj", "{14F85E87-A681-44FA-99D5-BEDA2050BCB2}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Mayflower.Console", "Mayflower.Console\Mayflower.Console.csproj", "{A9B4D185-92F7-46C8-B9FE-5D48B5CF8562}"
 EndProject
@@ -12,8 +12,6 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PlaceLibNet", "PlaceLibNet\PlaceLibNet.csproj", "{82CAD31A-D00A-4420-AEF4-ABCE07ADF710}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PlaceLibNet.Tests", "PlaceLibNet.Tests\PlaceLibNet.Tests.csproj", "{8AB9048E-A889-4FC7-BD02-523C75E243E2}"
-EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ImportAPI", "ImportAPI\ImportAPI.csproj", "{826CA407-5E58-46AE-9B17-91CA0C43046A}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Mayflower.Core", "Mayflower.Core\Mayflower.Core.csproj", "{9E9290E6-F383-4093-9456-3085510534C8}"
 EndProject
@@ -45,10 +43,6 @@ Global
 		{8AB9048E-A889-4FC7-BD02-523C75E243E2}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8AB9048E-A889-4FC7-BD02-523C75E243E2}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8AB9048E-A889-4FC7-BD02-523C75E243E2}.Release|Any CPU.Build.0 = Release|Any CPU
-		{826CA407-5E58-46AE-9B17-91CA0C43046A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{826CA407-5E58-46AE-9B17-91CA0C43046A}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{826CA407-5E58-46AE-9B17-91CA0C43046A}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{826CA407-5E58-46AE-9B17-91CA0C43046A}.Release|Any CPU.Build.0 = Release|Any CPU
 		{9E9290E6-F383-4093-9456-3085510534C8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{9E9290E6-F383-4093-9456-3085510534C8}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9E9290E6-F383-4093-9456-3085510534C8}.Release|Any CPU.ActiveCfg = Release|Any CPU

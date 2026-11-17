@@ -25,6 +25,7 @@ using QuickGed.Services;
 using System.Reflection;
 using System;
 using System.Net;
+using Microsoft.Extensions.Configuration;
 using FTMContextNet.Application.Mapping;
 using Api.Hub;
 using Api.Controllers;
@@ -123,15 +124,17 @@ namespace Api
                 .AddTypeExtension<SiteQuery>()
                 .AddTypeExtension<WillQuery>();
 
-            builder.Services
+            var signalR = builder.Services
                 .AddMediatR(cfg => cfg
                     .RegisterServicesFromAssembly(typeof(AutoMapperConfiguration).Assembly)
                     .RegisterServicesFromAssemblies(AppDomain.CurrentDomain.GetAssemblies())
                     .RegisterServicesFromAssembly(Assembly.GetExecutingAssembly()))
                 .AddSignalR();
-                  // TURNED OFF AZURE SIGNALR BY COMMENTING THIS OUT
-                  // AND NOTHING ELSE
-                  //  .AddAzureSignalR(msgConfigHelper.SigRConnStr);
+
+            if (builder.Configuration.GetValue<bool>("SignalR:UseAzureSignalR"))
+            {
+                signalR.AddAzureSignalR(msgConfigHelper.SigRConnStr);
+            }
 
             //PersistedImportCacheRepository
             builder.Services.AddControllers();
@@ -155,6 +158,7 @@ namespace Api
 
             app.UseHttpsRedirection();
 
+            app.UseDefaultFiles();
             app.UseStaticFiles();
 
             app.UseRouting();
@@ -190,7 +194,7 @@ namespace Api
 
             Serilog.Log.Information("Starting up");
 
-            Console.Title = "API";
+            Console.Title = "Mayflower.API";
 
             WebApplication app = WebApplication.CreateBuilder(args)
                 .RegisterServices()

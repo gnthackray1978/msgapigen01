@@ -2,7 +2,7 @@
 using Microsoft.AspNet.SignalR.Hubs;
 using Microsoft.AspNetCore.SignalR;
 
-namespace ImportAPI.Hub
+namespace Api.Hub
 {
     [HubName("msgnotificationhub")]
     public class MsgNotificationHub : Microsoft.AspNetCore.SignalR.Hub
@@ -17,9 +17,10 @@ namespace ImportAPI.Hub
         {
             Serilog.Log.Information("MsgNotificationHub OnConnectedAsync: " + Context.ConnectionId);
 
+            Clients.All.SendAsync("announce", "API", "connected");
             Clients.All.SendAsync("fred", "test1", "test2");
 
-            
+
 
             return base.OnConnectedAsync();
         }

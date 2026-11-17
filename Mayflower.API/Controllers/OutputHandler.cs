@@ -1,9 +1,9 @@
-﻿using ImportAPI.Hub;
+﻿using Api.Hub;
 using LoggingLib;
 using Microsoft.AspNetCore.SignalR;
 using System;
 
-namespace ImportAPI.Controllers
+namespace Api.Controllers
 {
     public class OutputHandler : Ilog
     {
@@ -19,7 +19,7 @@ namespace ImportAPI.Controllers
         
         }
 
-        public void WriteLine(string line, int subtype =0)
+        public void WriteLine(string line , int subtype =0)
         {
             Serilog.Log.Information("WriteLine: "+ line);
 
@@ -27,6 +27,19 @@ namespace ImportAPI.Controllers
                 throw new Exception("Hub context can't be null");
 
             _hubContext.Clients.All.SendAsync("Notify", line);
+
+            switch (subtype)
+            {
+                case 1:
+                    _hubContext.Clients.All.SendAsync("refresh", line);
+                    break;
+                case 2:
+                    _hubContext.Clients.All.SendAsync("crud", line);
+                    break;
+                default:
+                    _hubContext.Clients.All.SendAsync("announce", line);
+                    break;
+            }
         }
 
         public void ClearCurrentConsoleLine()

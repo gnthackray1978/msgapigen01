@@ -27,6 +27,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Mayflower.Core\Mayflower.Core.csproj" />
+    <ProjectReference Include="..\Mayflower.API\Mayflower.API.csproj" />
   </ItemGroup>
 
 </Project>

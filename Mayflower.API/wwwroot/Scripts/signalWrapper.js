@@ -1,4 +1,4 @@
-﻿function SignalWrapper() {
+function SignalWrapper() {
     
 }
 
@@ -7,7 +7,7 @@ SignalWrapper.prototype = {
 
 
         const connection = new signalR.HubConnectionBuilder()
-            .withUrl("https://msgapiinput01.azurewebsites.net/hub/msgnotificationhub",
+            .withUrl(window.location.origin + "/hub/msgnotificationhub",
                 { withCredentials: false })
             .configureLogging(signalR.LogLevel.Information)
             .build();
