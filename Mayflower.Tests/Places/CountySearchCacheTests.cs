@@ -2,7 +2,7 @@ using PlaceLibNet.Domain;
 using PlaceLibNet.Domain.Caching;
 using PlaceLibNet.Domain.Entities.Persistent;
 
-namespace PlaceLibNet.Tests
+namespace Mayflower.Tests.PlaceServices
 {
 
     //PlaceLibCoordCache

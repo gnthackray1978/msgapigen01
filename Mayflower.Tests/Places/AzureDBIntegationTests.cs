@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,7 +11,7 @@ using LoggingLib;
 using PlaceLibNet.Data.Contexts;
 using PlaceLibNet.Domain.Entities.Persistent;
 
-namespace PlaceLibNet.Tests
+namespace Mayflower.Tests.PlaceServices
 {
     public class AzureDBIntegationTests
     {

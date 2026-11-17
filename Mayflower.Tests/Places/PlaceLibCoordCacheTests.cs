@@ -6,7 +6,7 @@ using PlaceLibNet.Domain;
 using PlaceLibNet.Domain.Caching;
 using PlaceLibNet.Domain.Entities;
 
-namespace PlaceLibNet.Tests;
+namespace Mayflower.Tests.PlaceServices;
 
 public class PlaceLookupCacheTests
 {
