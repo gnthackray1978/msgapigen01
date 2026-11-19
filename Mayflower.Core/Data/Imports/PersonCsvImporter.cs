@@ -10,7 +10,7 @@ public record PersonCsvImportResult(int ImportId, long RowsImported);
 
 /// <summary>
 /// Stages bounded batches on one connection; publishes the import, people and trees in one transaction.
-/// CSV person IDs remain local to their tree. Database IDs are allocated independently.
+/// CSV person and parent IDs are remapped within each tree to the allocated database IDs.
 /// </summary>
 public sealed class PersonCsvImporter
 {
@@ -101,8 +101,20 @@ public sealed class PersonCsvImporter
             SELECT @lastMappingId = ISNULL(MAX([Id]), 0) FROM [DNA].[TreeRecordMapGroup] WITH (TABLOCKX, HOLDLOCK);
             INSERT INTO [DNA].[TreeImport] ([Id], [FileName], [FileSize], [DateImported], [Selected], [UserId], [PersonsProcessed])
             VALUES (@importId, @fileName, @fileSize, @dateImported, 0, @userId, @processed);
+            SELECT [CsvRecord], [Origin], [PersonId] AS [OriginalPersonId],
+                CAST(@lastPersonId + ROW_NUMBER() OVER (ORDER BY [CsvRecord]) AS int) AS [NewPersonId]
+            INTO #CsvPersonIds FROM #CsvPersons;
+            CREATE UNIQUE CLUSTERED INDEX IX_CsvPersonIds ON #CsvPersonIds ([Origin], [OriginalPersonId]);
+            UPDATE person
+            SET [PersonId] = ownId.[NewPersonId],
+                [FatherId] = ISNULL(father.[NewPersonId], 0),
+                [MotherId] = ISNULL(mother.[NewPersonId], 0)
+            FROM #CsvPersons AS person
+            JOIN #CsvPersonIds AS ownId ON ownId.[Origin] = person.[Origin] AND ownId.[OriginalPersonId] = person.[PersonId]
+            LEFT JOIN #CsvPersonIds AS father ON father.[Origin] = person.[Origin] AND father.[OriginalPersonId] = person.[FatherId]
+            LEFT JOIN #CsvPersonIds AS mother ON mother.[Origin] = person.[Origin] AND mother.[OriginalPersonId] = person.[MotherId];
             INSERT INTO [DNA].[FTMPersonView] ([Id], [ImportId], [UserId], {names})
-            SELECT @lastPersonId + ROW_NUMBER() OVER (ORDER BY [CsvRecord]), @importId, @userId, {names}
+            SELECT [PersonId], @importId, @userId, {names}
             FROM #CsvPersons;
             INSERT INTO [DNA].[TreeRecord] ([Id], [Name], [Origin], [PersonCount], [CM], [Located], [ImportId], [UserId])
             SELECT @lastTreeId + ROW_NUMBER() OVER (ORDER BY tree.[Origin]), tree.[Origin], '', tree.[PersonCount],

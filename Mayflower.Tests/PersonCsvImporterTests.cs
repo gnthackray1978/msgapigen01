@@ -20,8 +20,8 @@ public sealed class CsvLocalDbFactAttribute : FactAttribute
 public class PersonCsvImporterTests
 {
     private const string Header = "PersonId,Forename,Surname,FatherId,MotherId,BirthYear,BirthLocation,Lat,Long,SubTreeName,CmAmount,Lineage,SegInfo,Source,SubGroup\n";
-    private static string Person(int id, string name = "Anne", string tree = "Tree") =>
-        $"{id},{name},Smith,15,349,1825,\"Fenstanton, Huntingdonshire\",,,{tree},12.3456,,,,\n";
+    private static string Person(int id, string name = "Anne", string tree = "Tree", int fatherId = 15, int motherId = 349) =>
+        $"{id},{name},Smith,{fatherId},{motherId},1825,\"Fenstanton, Huntingdonshire\",,,{tree},12.3456,,,,\n";
 
     [CsvLocalDbFact]
     public async Task PublishesMultipleBatchesAndRollsBackInvalidOrFailedUploads()
@@ -99,6 +99,8 @@ public class PersonCsvImporterTests
             var concurrent = await Task.WhenAll(Upload(Header + Person(1)), Upload(Header + Person(1)));
             Assert.NotEqual(concurrent[0].ImportId, concurrent[1].ImportId);
             Assert.Equal(2003, await Scalar("SELECT COUNT_BIG(DISTINCT Id) FROM DNA.FTMPersonView"));
+            Assert.Equal(2003, await Scalar("SELECT COUNT_BIG(DISTINCT PersonId) FROM DNA.FTMPersonView WHERE PersonId=Id"));
+            Assert.Equal(2, await Scalar($"SELECT COUNT_BIG(*) FROM DNA.FTMPersonView WHERE ImportId IN ({concurrent[0].ImportId},{concurrent[1].ImportId}) AND FatherId=0 AND MotherId=0"));
             Assert.Equal(3, await Scalar("SELECT COUNT_BIG(DISTINCT Id) FROM DNA.TreeRecord"));
 
             // Both a parser error after a flushed batch and a late SQL failure leave no permanent data.
@@ -123,6 +125,27 @@ public class PersonCsvImporterTests
                 JOIN DNA.TreeRecord AS tree ON tree.Id=mapping.TreeId AND tree.Name=mapping.TreeName AND tree.ImportId=mapping.ImportId AND tree.UserId=mapping.UserId
                 WHERE mapping.ImportId={multipleTrees.ImportId} AND mapping.UserId=7 AND mapping.GroupName='people.csv' AND groups.GroupName=mapping.GroupName
                 """));
+
+            // Repeated local IDs in different trees must resolve to their own parents, including forward references.
+            var family = await Upload(Header
+                + Person(900, "ChildA", "FamilyA", 100, 200)
+                + Person(900, "ChildB", "FamilyB", 100, 200)
+                + Person(100, "FatherA", "FamilyA", 0, 0)
+                + Person(200, "MotherA", "FamilyA", 0, 0)
+                + Person(100, "FatherB", "FamilyB", 0, 0));
+            Assert.Equal(5, await Scalar($"SELECT COUNT_BIG(*) FROM DNA.FTMPersonView WHERE ImportId={family.ImportId} AND PersonId=Id"));
+            Assert.Equal(1, await Scalar($"""
+                SELECT COUNT_BIG(*) FROM DNA.FTMPersonView AS child
+                JOIN DNA.FTMPersonView AS father ON father.Id=child.FatherId AND father.ImportId=child.ImportId AND father.Origin=child.Origin
+                JOIN DNA.FTMPersonView AS mother ON mother.Id=child.MotherId AND mother.ImportId=child.ImportId AND mother.Origin=child.Origin
+                WHERE child.ImportId={family.ImportId} AND child.FirstName='ChildA' AND father.FirstName='FatherA' AND mother.FirstName='MotherA'
+                """));
+            Assert.Equal(1, await Scalar($"""
+                SELECT COUNT_BIG(*) FROM DNA.FTMPersonView AS child
+                JOIN DNA.FTMPersonView AS father ON father.Id=child.FatherId AND father.ImportId=child.ImportId AND father.Origin=child.Origin
+                WHERE child.ImportId={family.ImportId} AND child.FirstName='ChildB' AND father.FirstName='FatherB' AND child.MotherId=0
+                """));
+            Assert.Equal(3, await Scalar($"SELECT COUNT_BIG(*) FROM DNA.FTMPersonView WHERE ImportId={family.ImportId} AND FatherId=0 AND MotherId=0"));
         }
         finally
         {
