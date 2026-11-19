@@ -9,7 +9,7 @@ namespace MSGSharedData.Data.Imports;
 public record PersonCsvImportResult(int ImportId, long RowsImported);
 
 /// <summary>
-/// Stages bounded batches on one connection; publishes the import and people in one transaction.
+/// Stages bounded batches on one connection; publishes the import, people and trees in one transaction.
 /// CSV person IDs remain local to their tree. Database IDs are allocated independently.
 /// </summary>
 public sealed class PersonCsvImporter
@@ -93,14 +93,30 @@ public sealed class PersonCsvImporter
         // CSV uploads serialize allocation and publication; the locks are released at commit.
         using var publish = new SqlCommand($"""
             SET XACT_ABORT ON;
-            DECLARE @importId int, @lastPersonId bigint;
+            DECLARE @importId int, @lastPersonId bigint, @lastTreeId bigint, @groupId int, @lastMappingId bigint;
             SELECT @importId = ISNULL(MAX([Id]), 0) + 1 FROM [DNA].[TreeImport] WITH (TABLOCKX, HOLDLOCK);
             SELECT @lastPersonId = ISNULL(MAX([Id]), 0) FROM [DNA].[FTMPersonView] WITH (TABLOCKX, HOLDLOCK);
+            SELECT @lastTreeId = ISNULL(MAX([Id]), 0) FROM [DNA].[TreeRecord] WITH (TABLOCKX, HOLDLOCK);
+            SELECT @groupId = ISNULL(MAX([Id]), 0) + 1 FROM [DNA].[TreeGroups] WITH (TABLOCKX, HOLDLOCK);
+            SELECT @lastMappingId = ISNULL(MAX([Id]), 0) FROM [DNA].[TreeRecordMapGroup] WITH (TABLOCKX, HOLDLOCK);
             INSERT INTO [DNA].[TreeImport] ([Id], [FileName], [FileSize], [DateImported], [Selected], [UserId], [PersonsProcessed])
             VALUES (@importId, @fileName, @fileSize, @dateImported, 0, @userId, @processed);
             INSERT INTO [DNA].[FTMPersonView] ([Id], [ImportId], [UserId], {names})
             SELECT @lastPersonId + ROW_NUMBER() OVER (ORDER BY [CsvRecord]), @importId, @userId, {names}
             FROM #CsvPersons;
+            INSERT INTO [DNA].[TreeRecord] ([Id], [Name], [Origin], [PersonCount], [CM], [Located], [ImportId], [UserId])
+            SELECT @lastTreeId + ROW_NUMBER() OVER (ORDER BY tree.[Origin]), tree.[Origin], '', tree.[PersonCount],
+                CAST(COALESCE(firstPerson.[CmAmount], 0) AS int), 0, @importId, @userId
+            FROM (
+                SELECT [Origin], COUNT(*) AS [PersonCount], MIN([CsvRecord]) AS [FirstRecord]
+                FROM #CsvPersons GROUP BY [Origin]
+            ) AS tree
+            JOIN #CsvPersons AS firstPerson ON firstPerson.[CsvRecord] = tree.[FirstRecord];
+            INSERT INTO [DNA].[TreeGroups] ([Id], [GroupName], [ImportId], [UserId])
+            VALUES (@groupId, @fileName, @importId, @userId);
+            INSERT INTO [DNA].[TreeRecordMapGroup] ([Id], [TreeName], [TreeId], [GroupName], [GroupId], [ImportId], [UserId])
+            SELECT @lastMappingId + ROW_NUMBER() OVER (ORDER BY [Id]), [Name], [Id], @fileName, @groupId, @importId, @userId
+            FROM [DNA].[TreeRecord] WHERE [ImportId] = @importId AND [UserId] = @userId;
             SELECT @importId;
             """, connection, transaction) { CommandTimeout = 600 };
         publish.Parameters.Add("@fileName", SqlDbType.NVarChar, 100).Value = fileName;
