@@ -82,10 +82,10 @@ public static class PersonCsvReader
                 PersonId = Integer("PersonId", true), FirstName = Text("Forename", 500), Surname = Text("Surname", 500),
                 FatherId = Integer("FatherId"), MotherId = Integer("MotherId"), YearStart = year, YearEnd = year,
                 Location = Text("BirthLocation"), Lat = Coordinate("Lat", 90), Lng = Coordinate("Long", 180),
-                SubTreeName = tree, CmAmount = CmAmount(), Lineage = Text("Lineage", 100), SegInfo = Text("SegInfo", 100),
+                Origin = tree, CmAmount = CmAmount(), Lineage = Text("Lineage", 100), SegInfo = Text("SegInfo", 100),
                 Source = Text("Source", 100), SubGroup = Text("SubGroup", 100),
                 // Defaults for fields that have no CSV equivalent.
-                Origin = tree, AltLocation = "", AltLocationDesc = "", LinkedLocations = Text("BirthLocation"),
+                AltLocation = "", AltLocationDesc = "", LinkedLocations = Text("BirthLocation"),
                 LocationsCached = Text("Lat").Length > 0 && Text("Long").Length > 0
             };
         }

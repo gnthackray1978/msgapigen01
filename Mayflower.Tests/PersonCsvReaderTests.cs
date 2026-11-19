@@ -21,7 +21,8 @@ public class PersonCsvReaderTests
         Assert.Equal(1723, person.YearStart);
         Assert.Equal(1723, person.YearEnd);
         Assert.Equal("Fenstanton, Huntingdonshire", person.Location);
-        Assert.Equal("George William Thackray", person.SubTreeName);
+        Assert.Equal("George William Thackray", person.Origin);
+        Assert.Null(person.SubTreeName);
         Assert.Equal(0, person.Lat);
         Assert.False(person.LocationsCached);
     }
@@ -116,7 +117,7 @@ public class PersonCsvReaderTests
         var rows = new List<FTMContextNet.Domain.Entities.Persistent.Cache.FTMPersonView>();
         await foreach (var row in PersonCsvReader.ReadAsync(stream)) rows.Add(row);
         var person = Assert.Single(rows);
-        Assert.Equal("", person.SubTreeName);
+        Assert.Null(person.SubTreeName);
         Assert.Equal("", person.Origin);
         Assert.Equal("", person.Lineage);
         Assert.Equal("", person.SegInfo);

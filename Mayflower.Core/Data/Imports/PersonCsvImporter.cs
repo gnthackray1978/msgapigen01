@@ -80,7 +80,7 @@ public sealed class PersonCsvImporter
         if (count == 0) throw new CsvImportException(2, "The CSV contains no people.");
         if (batch.Rows.Count > 0) await bulk.WriteToServerAsync(batch, cancellationToken);
 
-        using (var duplicate = new SqlCommand("SELECT TOP (1) MIN([CsvRecord]) FROM #CsvPersons GROUP BY [SubTreeName], [PersonId] HAVING COUNT_BIG(*) > 1;", connection))
+        using (var duplicate = new SqlCommand("SELECT TOP (1) MIN([CsvRecord]) FROM #CsvPersons GROUP BY [Origin], [PersonId] HAVING COUNT_BIG(*) > 1;", connection))
         {
             duplicate.CommandTimeout = 600;
             var record = await duplicate.ExecuteScalarAsync(cancellationToken);

@@ -81,7 +81,7 @@ public class PersonCsvImporterTests
             var content = Header + string.Concat(Enumerable.Range(1, 2001).Select(id => Person(id)));
             var first = await Upload(content);
             Assert.Equal(2001, first.RowsImported);
-            Assert.Equal(2001, await Scalar("SELECT COUNT_BIG(*) FROM DNA.FTMPersonView WHERE UserId=7 AND Origin='Tree' AND CmAmount=12.3456 AND YearStart=1825 AND YearEnd=1825 AND FatherId=15 AND MotherId=349"));
+            Assert.Equal(2001, await Scalar("SELECT COUNT_BIG(*) FROM DNA.FTMPersonView WHERE UserId=7 AND Origin='Tree' AND SubTreeName IS NULL AND CmAmount=12.3456 AND YearStart=1825 AND YearEnd=1825 AND FatherId=15 AND MotherId=349"));
 
             // The same CSV-local IDs are safe in a separate upload. Concurrent allocation must not collide.
             var concurrent = await Task.WhenAll(Upload(Header + Person(1)), Upload(Header + Person(1)));
