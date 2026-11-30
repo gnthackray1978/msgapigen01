@@ -10,8 +10,10 @@ namespace Mayflower.Tests.PlaceServices;
 
 public class PlaceLookupCacheTests
 {
-    [Fact]
-    public void PlaceLookup_ShouldBeCorrect_WhenPlaceSearchedFor()
+    [Theory]
+    [InlineData("Irnham/Lincolnshire/England")]
+    [InlineData("Irnham, Lincolnshire, England")]
+    public void Search_ReturnsCachedCoordinates_WhenFormattedPlaceMatches(string place)
     {
 
         var mockPersistedCacheRepository = new Mock<IPlaceRepository>();
@@ -33,10 +35,62 @@ public class PlaceLookupCacheTests
         
         plc.Load();
 
-        var f = plc.Search("Irnha");
+        var f = plc.Search(place);
 
         Assert.NotNull(f);
         f.PlaceId.Should().Be(0);
+        f.Lat.Should().Be("1");
+        f.Lng.Should().Be("2");
+    }
+
+    [Theory]
+    [InlineData("Aardvark/England")]
+    [InlineData("Cambridge/England")]
+    [InlineData("Irnha")]
+    [InlineData("Irnham/Lincolnshire/England/Unknown")]
+    [InlineData("York/England")]
+    [InlineData("")]
+    [InlineData("///")]
+    public void Search_ReturnsNoMatch_WhenPlaceIsNotCached(string place)
+    {
+        var repository = new Mock<IPlaceRepository>();
+        repository.Setup(r => r.GetCachedPlaces()).Returns(new List<PlaceLookup>
+        {
+            new() { PlaceFormatted = "Irnham/Lincolnshire/England", Lat = "1", Lng = "2" },
+            new() { PlaceFormatted = "Bingstead/Northamptonshire/England", Lat = "3", Lng = "4" }
+        });
+        var cache = new PlaceLookupCache(repository.Object, new PlaceNameFormatter());
+        cache.Load();
+
+        Assert.Null(cache.Search(place));
+    }
+
+    [Fact]
+    public void Search_ReturnsNoMatch_WhenCacheIsEmpty()
+    {
+        var repository = new Mock<IPlaceRepository>();
+        repository.Setup(r => r.GetCachedPlaces()).Returns(new List<PlaceLookup>());
+        var cache = new PlaceLookupCache(repository.Object, new PlaceNameFormatter());
+        cache.Load();
+
+        Assert.Null(cache.Search("Irnham/Lincolnshire/England"));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("///")]
+    public void Search_ReturnsNoMatch_ForBlankPlaceEvenWhenCacheContainsBlankEntry(string place)
+    {
+        var repository = new Mock<IPlaceRepository>();
+        repository.Setup(r => r.GetCachedPlaces()).Returns(new List<PlaceLookup>
+        {
+            new() { PlaceFormatted = "", Lat = "1", Lng = "2" }
+        });
+        var cache = new PlaceLookupCache(repository.Object, new PlaceNameFormatter());
+        cache.Load();
+
+        Assert.Null(cache.Search(place));
     }
 
     [Fact]
