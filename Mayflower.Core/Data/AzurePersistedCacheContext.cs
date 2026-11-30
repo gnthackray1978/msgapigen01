@@ -214,41 +214,36 @@ public partial class AzurePersistedCacheContext : DbContext, IPersistedCacheCont
         return 1;
     }
     
-    public void BulkUpdatePersonLocations(List<PlaceLocationDto> dataset)
+    public void BulkUpdatePersonLocations(List<PlaceLocationDto> dataset, int importId, int userId)
     {
-        //todo whole function is an epic hack and needs re-writing.
-        //but it is performant :P:P
+        ArgumentOutOfRangeException.ThrowIfNegative(importId);
+        ArgumentOutOfRangeException.ThrowIfNegative(userId);
+        if (dataset.Count == 0) return;
+
         using var connection = new SqlConnection(_configObj.MSGGenDB01);
+        connection.Open();
 
-        using SqlCommand command = new SqlCommand("", connection);
+        // Connection-local staging prevents concurrent users/imports from sharing update rows.
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT TOP (0) [Id], [Lat] AS [BirthLat], [Lng] AS [BirthLong], [AltLat], [AltLong]
+            INTO #PersonLocationUpdates FROM [DNA].[FTMPersonView];
+            """;
+        command.ExecuteNonQuery();
 
-        var dt = _azureDbHelpers.CreateDataTable("SELECT TOP 1 * FROM dbo.__TempLocationUpdate");
+        using var dt = new DataTable();
+        command.CommandText = "SELECT TOP (0) * FROM #PersonLocationUpdates;";
+        using (var reader = command.ExecuteReader()) dt.Load(reader);
 
         foreach (var row in dataset)
         {
-            try
-            {
-                dt.Rows.Add(row.Id,
-                    row.BirthLat,
-                    row.BirthLong,
-                    row.AltLat,
-                    row.AltLong
-                );
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine(e);
-                //   throw;
-            }
-
+            dt.Rows.Add(row.Id, row.BirthLat, row.BirthLong, row.AltLat, row.AltLong);
         }
-
-        connection.Open();
 
         using (SqlBulkCopy bulkcopy = new SqlBulkCopy(connection))
         {
             bulkcopy.BulkCopyTimeout = 660;
-            bulkcopy.DestinationTableName = "__TempLocationUpdate";
+            bulkcopy.DestinationTableName = "#PersonLocationUpdates";
             bulkcopy.ColumnMappings.Add("Id", "Id");
             bulkcopy.ColumnMappings.Add("BirthLat", "BirthLat");
             bulkcopy.ColumnMappings.Add("BirthLong", "BirthLong");
@@ -256,29 +251,20 @@ public partial class AzurePersistedCacheContext : DbContext, IPersistedCacheCont
             bulkcopy.ColumnMappings.Add("AltLong", "AltLong");
 
             bulkcopy.WriteToServer(dt);
-            bulkcopy.Close();
         }
 
-        try
-        {
-            command.CommandTimeout = 300;
-            command.CommandText = "UPDATE T SET T.Lat = Temp.BirthLat, T.Lng = Temp.BirthLong, T.AltLat = Temp.AltLat, T.AltLong = Temp.AltLong FROM DNA.FTMPersonView T INNER JOIN dbo.__TempLocationUpdate Temp ON T.Id = Temp.Id;";
-            command.ExecuteNonQuery();
-            
-        }
-        //catch (Exception)
-        //{
-        //    // Handle exception properly
-        //    throw;
-        //}
-        finally
-        {
-            connection.Close();
-
-            ClearTable();
-        }
-
-        
+        command.CommandTimeout = 300;
+        command.CommandText = """
+            UPDATE person
+            SET [Lat] = staged.[BirthLat], [Lng] = staged.[BirthLong],
+                [AltLat] = staged.[AltLat], [AltLong] = staged.[AltLong]
+            FROM [DNA].[FTMPersonView] AS person
+            JOIN #PersonLocationUpdates AS staged ON person.[Id] = staged.[Id]
+            WHERE person.[ImportId] = @importId AND person.[UserId] = @userId;
+            """;
+        command.Parameters.Add("@importId", SqlDbType.Int).Value = importId;
+        command.Parameters.Add("@userId", SqlDbType.Int).Value = userId;
+        command.ExecuteNonQuery();
     }
 
     public void ClearTable()

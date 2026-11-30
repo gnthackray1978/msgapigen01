@@ -176,14 +176,18 @@ namespace FTMContextNet.Data.Repositories.TreeAnalysis
             return comparisonPersons;
         }
 
-        public List<PersonLocation> GetPersonMapLocations()
+        public List<PersonLocation> GetPersonMapLocations(int importId, int userId)
         {
+            ArgumentOutOfRangeException.ThrowIfNegative(importId);
+            ArgumentOutOfRangeException.ThrowIfNegative(userId);
 
             var comparisonPersons = 
-                _persistedCacheContext.FTMPersonView.Where(ValidData(0))
+                _persistedCacheContext.FTMPersonView
+                .Where(w => w.ImportId == importId && w.UserId == userId)
+                .Where(ValidData(importId))
                 .Select(s => new PersonLocation()
                 {
-                    Id = s.PersonId,
+                    Id = s.Id,
                     Location = s.Location,
                     Lat = s.Lat.ToString(),
                     Lng = s.Lng.ToString(),
@@ -247,9 +251,9 @@ namespace FTMContextNet.Data.Repositories.TreeAnalysis
             return _persistedCacheContext.PersonOrigins.Count() + 1;
         }
 
-        public void BulkUpdatePersons(List<PlaceLocationDto> dataset)
+        public void BulkUpdatePersons(List<PlaceLocationDto> dataset, int importId, int userId)
         {
-            _persistedCacheContext.BulkUpdatePersonLocations(dataset);
+            _persistedCacheContext.BulkUpdatePersonLocations(dataset, importId, userId);
         }
 
         public void UpdatePersons(int personId, string lat, string lng, string altLat, string altLng)

@@ -77,9 +77,9 @@ public class PersistedImportCacheRepository : IPersistedImportCacheRepository
         _persistedCacheContext.SaveChanges();
         return "";
     }
-    public string SetCCProcessed(int importId)
+    public string SetCCProcessed(int importId, int userId)
     {
-        _persistedCacheContext.TreeImport.First(f => f.Id == importId).CCProcessed = DateTime.Today;
+        _persistedCacheContext.TreeImport.First(f => f.Id == importId && f.UserId == userId).CCProcessed = DateTime.Today;
 
         _persistedCacheContext.SaveChanges();
         return "";
@@ -147,5 +147,15 @@ public class PersistedImportCacheRepository : IPersistedImportCacheRepository
     public int GetCurrentImportId()
     {
         return _persistedCacheContext.TreeImport.FirstOrDefault(f => f.Selected)?.Id ?? -1;
+    }
+
+    public int GetCurrentImportId(int userId)
+    {
+        var selectedIds = _persistedCacheContext.TreeImport
+            .Where(f => f.Selected && f.UserId == userId)
+            .Select(f => f.Id).Take(2).ToList();
+
+        // An absent or ambiguous selection must not fall back to another user's import.
+        return selectedIds.Count == 1 ? selectedIds[0] : -1;
     }
 }

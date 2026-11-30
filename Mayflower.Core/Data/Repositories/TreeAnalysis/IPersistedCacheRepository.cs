@@ -12,7 +12,7 @@ public interface IPersistedCacheRepository
 {
     List<string> DumpCount();
 
-    void BulkUpdatePersons(List<PlaceLocationDto> dataset);
+    void BulkUpdatePersons(List<PlaceLocationDto> dataset, int importId, int userId);
     void UpdatePersons(int personId, string lat, string lng, string altLat, string altLng);
     void DeleteDupes(int importId);
 
@@ -32,7 +32,7 @@ public interface IPersistedCacheRepository
     void AddDupeEntrys(List<KeyValuePair<int, string>> dupes, int userId);
     int OriginPersonCount();
     Info GetInfo(int userId);
-    List<PersonLocation> GetPersonMapLocations();
+    List<PersonLocation> GetPersonMapLocations(int importId, int userId);
 
     /// <summary>
     /// Updates treerecords table in cache. 

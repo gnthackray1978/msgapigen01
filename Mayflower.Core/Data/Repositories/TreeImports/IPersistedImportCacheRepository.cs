@@ -7,6 +7,7 @@ namespace FTMContextNet.Data.Repositories.GedImports;
 public interface IPersistedImportCacheRepository
 {
     int GetCurrentImportId();
+    int GetCurrentImportId(int userId);
 
     ImportData AddImportRecord(string fileName, string fileSize, bool selected, int userId);
 
@@ -20,7 +21,7 @@ public interface IPersistedImportCacheRepository
 
     string SetGeocodingProcessed(int importId);
 
-    string SetCCProcessed(int importId);
+    string SetCCProcessed(int importId, int userId);
 
 
 

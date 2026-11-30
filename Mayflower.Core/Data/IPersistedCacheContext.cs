@@ -37,7 +37,7 @@ public interface IPersistedCacheContext
     void DeleteRecordMapGroups(int importId);
     void UpdatePersonLocations(int personId, string lng, string lat, string altLng, string altLat);
 
-    void BulkUpdatePersonLocations(List<PlaceLocationDto> dataset);
+    void BulkUpdatePersonLocations(List<PlaceLocationDto> dataset, int importId, int userId);
 
     int SaveChanges();
 

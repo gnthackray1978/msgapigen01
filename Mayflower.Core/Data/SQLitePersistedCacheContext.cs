@@ -267,7 +267,7 @@ namespace FTMContextNet.Data
         }
 
 
-        public void BulkUpdatePersonLocations(List<PlaceLocationDto> dataset)
+        public void BulkUpdatePersonLocations(List<PlaceLocationDto> dataset, int importId, int userId)
         {
             throw new NotImplementedException();
         }

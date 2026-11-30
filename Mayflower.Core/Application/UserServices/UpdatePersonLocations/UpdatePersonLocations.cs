@@ -46,9 +46,9 @@ public class UpdatePersonLocations : IRequestHandler<UpdatePersonLocationsComman
     /// <summary>
     /// Update lat and long fields in the persons table.
     /// </summary>
-    public void Execute()
+    private void Execute(int importId, int userId)
     {
-        var locations = _persistedCacheRepository.GetPersonMapLocations();
+        var locations = _persistedCacheRepository.GetPersonMapLocations(importId, userId);
 
         var placeCache = new PlaceLookupCache(_placeRepository, new PlaceNameFormatter());
 
@@ -103,7 +103,7 @@ public class UpdatePersonLocations : IRequestHandler<UpdatePersonLocationsComman
         var timer = new Stopwatch();
         timer.Start();
         
-        _persistedCacheRepository.BulkUpdatePersons(locationstp);
+        _persistedCacheRepository.BulkUpdatePersons(locationstp, importId, userId);
 
         timer.Stop();
 
@@ -111,21 +111,26 @@ public class UpdatePersonLocations : IRequestHandler<UpdatePersonLocationsComman
      
         _ilog.WriteLine("found " + count + "locations", 2);
 
-        _persistedImportCacheRepository.SetCCProcessed(_persistedImportCacheRepository.GetCurrentImportId());
+        _persistedImportCacheRepository.SetCCProcessed(importId, userId);
     }
 
     public async Task<CommandResult> Handle(UpdatePersonLocationsCommand request, CancellationToken cancellationToken)
     {
-        if (_auth.GetUser() == -1)
+        var userId = _auth.GetUser();
+        if (userId < 0)
         {
             return CommandResult.Fail(CommandResultType.Unauthorized);
         }
+
+        var importId = _persistedImportCacheRepository.GetCurrentImportId(userId);
+        if (importId < 0)
+            return CommandResult.Fail(CommandResultType.InvalidRequest, "Select one of your imports before applying coordinates.");
          
         _ilog.WriteLine("UpdatePersonLocations started",2);
 
         
 
-        await Task.Run(Execute, cancellationToken);
+        await Task.Run(() => Execute(importId, userId), cancellationToken);
 
         
 
