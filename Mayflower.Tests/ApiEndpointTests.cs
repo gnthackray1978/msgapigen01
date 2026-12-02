@@ -40,8 +40,14 @@ public class ApiEndpointTests
             ("GET", "info/people"), ("GET", "info/places"), ("GET", "info/gedfiles"),
             ("POST", "data/persons/locations"), ("PUT", "data/persons/locations"),
             ("POST", "data/persons/add"), ("POST", "data/dupes"), ("POST", "data/persons/csv"),
+            ("POST", "exports/drive/duplicates/preview"),
+            ("POST", "exports/drive/duplicates/sample"),
+            ("POST", "exports/drive/duplicates/results"), ("POST", "exports/drive/duplicates/import"),
             ("GET", "geocode"), ("PUT", "geocode"), ("POST", "geocode"),
-            ("POST", "geocode/encode"), ("GET", "api/identity")
+            ("POST", "geocode/encode"), ("GET", "api/identity"),
+            ("GET", "exports/drive/config"), ("GET", "exports/drive/connection"),
+            ("POST", "exports/drive/connection/start"), ("GET", "exports/drive/connection/callback"),
+            ("DELETE", "exports/drive/connection"), ("POST", "exports/drive"), ("GET", "exports/drive/{id:guid}")
         };
 
         foreach (var (method, path) in expected)
@@ -59,5 +65,13 @@ public class ApiEndpointTests
             StringComparison.OrdinalIgnoreCase));
         Assert.Contains(endpoints, endpoint =>
             endpoint.RoutePattern.RawText?.Trim('/').StartsWith("graphql", StringComparison.OrdinalIgnoreCase) == true);
+
+        foreach (var endpoint in endpoints.Where(e => e.RoutePattern.RawText?.StartsWith("exports/drive") == true))
+        {
+            var anonymous = endpoint.Metadata.GetMetadata<Microsoft.AspNetCore.Authorization.IAllowAnonymous>() != null;
+            Assert.Equal(endpoint.RoutePattern.RawText is "exports/drive/config" or "exports/drive/connection/callback", anonymous);
+            Assert.Contains(endpoint.Metadata.GetOrderedMetadata<Microsoft.AspNetCore.Authorization.IAuthorizeData>(),
+                auth => auth.AuthenticationSchemes == Api.DriveExports.ExportRegistration.Scheme);
+        }
     }
 }

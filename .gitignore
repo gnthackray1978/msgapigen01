@@ -216,3 +216,6 @@ samples/KeyManagement/FileSystem/dataprotectionkeys/
 samples/KeyManagement/FileSystem/signingkeys/
 Config/Secrets.cs
 config.json
+
+# Private Drive-export credentials, keys, jobs and temporary snapshots
+Mayflower.API/App_Data/DriveExports/

@@ -30,6 +30,7 @@ using FTMContextNet.Application.Mapping;
 using Api.Hub;
 using Api.Controllers;
 using GoogleMapsGeocoding;
+using Api.DriveExports;
 
 namespace Api
 {
@@ -137,6 +138,7 @@ namespace Api
             //PersistedImportCacheRepository
             builder.Services.AddControllers();
             builder.Services.AddTransient<PersonCsvImporter>();
+            builder.Services.AddDriveExports(builder.Configuration, builder.Environment);
 
             return builder;
         }
