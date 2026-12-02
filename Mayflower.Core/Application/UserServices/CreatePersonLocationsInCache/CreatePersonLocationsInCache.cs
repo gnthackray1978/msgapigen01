@@ -25,7 +25,7 @@ public class CreatePersonLocationsInCache : IRequestHandler<CreatePersonLocation
 
     private readonly IPlaceLookupCache _placeLookupCache;
 
-    private readonly IPlaceLibCoordCache _placeLibCoordCache;
+    private readonly Lazy<IPlaceLibCoordCache> _placeLibCoordCache;
 
     private readonly IPersistedImportCacheRepository _persistedImportCacheRepository;
 
@@ -35,13 +35,13 @@ public class CreatePersonLocationsInCache : IRequestHandler<CreatePersonLocation
 
     public CreatePersonLocationsInCache(IPlaceRepository placeRepository,
         IPersistedImportCacheRepository importCacheRepository,
-        IPlaceLibCoordCache placeLibCoordCache,
+        Func<IPlaceLibCoordCache> placeLibCoordCache,
         IPersonPlaceCache personPlaceCache,
         IPlaceLookupCache placeLookupCache,
         IAuth auth,
         Ilog logger)
     {
-        _placeLibCoordCache = placeLibCoordCache;
+        _placeLibCoordCache = new Lazy<IPlaceLibCoordCache>(placeLibCoordCache);
 
         _personPlaceCache = personPlaceCache;
 
@@ -93,10 +93,17 @@ public class CreatePersonLocationsInCache : IRequestHandler<CreatePersonLocation
         var timer = new Stopwatch();
         timer.Start();
 
+        _personPlaceCache.Load();
+        if (_personPlaceCache.Count == 0)
+        {
+            _logger.WriteLine("No missing person locations to add to the place cache", 2);
+            _persistedImportCacheRepository.SetMissingLocationsProcessed(_persistedImportCacheRepository.GetCurrentImportId());
+            return CommandResult.Success();
+        }
+
         var unencodedPlacesCount = _placeRepository.GetUnknownPlacesCount();
 
         _placeLookupCache.Load();
-        _personPlaceCache.Load();
 
      //   var tp = _placeLookupCache.PlaceLookups.Where(w => w.Place.Contains("Hawks")).ToList();
 
@@ -113,10 +120,11 @@ public class CreatePersonLocationsInCache : IRequestHandler<CreatePersonLocation
         var newCacheEntries = _personPlaceCache
             .Where(w => !_placeLookupCache.Exists(w.PlaceFormatted))
             .Select(personPlace =>
-                Convert(personPlace, _placeLibCoordCache.Search(personPlace.GetComponents(), personPlace.PlaceFormatted))).ToList();
+                Convert(personPlace, _placeLibCoordCache.Value.Search(personPlace.GetComponents(), personPlace.PlaceFormatted))).ToList();
         
         //todo make the repo async
-        await Task.Run(() =>_placeRepository.InsertPlacesIntoCache(newCacheEntries),cancellationToken);
+        if (newCacheEntries.Count > 0)
+            await Task.Run(() =>_placeRepository.InsertPlacesIntoCache(newCacheEntries),cancellationToken);
 
         timer.Stop();
 

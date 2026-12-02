@@ -131,10 +131,11 @@ namespace FTMContextNet.Data.Repositories.TreeAnalysis
         public List<string> MakePlaceRecordCache(int importId)
         {
             var comparisonPersons = _persistedCacheContext
-                .FTMPersonView.Where(w => !w.LocationsCached && w.Location != null && w.ImportId == importId).Select(s => s.Location).ToList();
+                .FTMPersonView.Where(w => !w.LocationsCached && w.Lat == 0 && w.Lng == 0
+                    && !string.IsNullOrWhiteSpace(w.Location) && w.ImportId == importId).Select(s => s.Location).ToList();
 
-            comparisonPersons.AddRange(_persistedCacheContext.FTMPersonView.Where(w => !w.LocationsCached
-                && w.AltLocation != null && w.ImportId == importId).Select(s => s.AltLocation).ToList());
+            comparisonPersons.AddRange(_persistedCacheContext.FTMPersonView.Where(w => w.AltLat == 0 && w.AltLong == 0
+                && !string.IsNullOrWhiteSpace(w.AltLocation) && w.ImportId == importId).Select(s => s.AltLocation).ToList());
 
 
             return comparisonPersons;
@@ -185,9 +186,15 @@ namespace FTMContextNet.Data.Repositories.TreeAnalysis
                 _persistedCacheContext.FTMPersonView
                 .Where(w => w.ImportId == importId && w.UserId == userId)
                 .Where(ValidData(importId))
+                .Where(w => (!w.LocationsCached && w.Lat == 0 && w.Lng == 0 && !string.IsNullOrWhiteSpace(w.Location))
+                    || (w.AltLat == 0 && w.AltLong == 0 && !string.IsNullOrWhiteSpace(w.AltLocation)))
                 .Select(s => new PersonLocation()
                 {
                     Id = s.Id,
+                    NeedsPrimaryCoordinates = !s.LocationsCached && s.Lat == 0 && s.Lng == 0
+                        && !string.IsNullOrWhiteSpace(s.Location),
+                    NeedsAlternateCoordinates = s.AltLat == 0 && s.AltLong == 0
+                        && !string.IsNullOrWhiteSpace(s.AltLocation),
                     Location = s.Location,
                     Lat = s.Lat.ToString(),
                     Lng = s.Lng.ToString(),

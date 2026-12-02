@@ -45,10 +45,13 @@ public class CoordinateUpdateSqlTests
                     CREATE TABLE DNA.FTMPersonView (
                         Id int PRIMARY KEY, ImportId int NOT NULL, UserId int NOT NULL,
                         Lat decimal(14,10) NOT NULL, Lng decimal(14,10) NOT NULL,
-                        AltLat decimal(14,10) NOT NULL, AltLong decimal(14,10) NOT NULL);
+                        AltLat decimal(14,10) NOT NULL, AltLong decimal(14,10) NOT NULL,
+                        LocationsCached bit NOT NULL);
                     INSERT INTO DNA.FTMPersonView VALUES
-                        (101,10,7,0,0,0,0), (102,11,7,0,0,0,0),
-                        (103,20,8,0,0,0,0), (104,10,8,0,0,0,0), (105,20,7,0,0,0,0);
+                        (101,10,7,0,0,0,0,0), (102,11,7,0,0,0,0,0),
+                        (103,20,8,0,0,0,0,0), (104,10,8,0,0,0,0,0), (105,20,7,0,0,0,0,0),
+                        (106,10,7,0,0,51,1,1), (107,10,7,52,-1,51,1,0),
+                        (108,10,7,0,0,51,1,0), (109,10,7,52,-1,0,0,0), (110,10,7,0,12,0,0,0);
                     """;
                 await schema.ExecuteNonQueryAsync();
             }
@@ -58,9 +61,10 @@ public class CoordinateUpdateSqlTests
                 config.SetupGet(c => c.MSGGenDB01).Returns(connectionString);
                 using var context = new AzurePersistedCacheContext(Mock.Of<IAzureDBHelpers>(), config.Object, Mock.Of<Ilog>());
                 // Deliberately include every ID: persistence must enforce both scope fields itself.
-                context.BulkUpdatePersonLocations(Enumerable.Range(101, 5).Select(id => new PlaceLocationDto
+                context.BulkUpdatePersonLocations(Enumerable.Range(101, 10).Select(id => new PlaceLocationDto
                 {
-                    Id = id, BirthLat = latitude, BirthLong = "-0.4", AltLat = "51.5", AltLong = "0.1"
+                    Id = id, BirthLat = latitude, BirthLong = "-0.4", AltLat = "51.5", AltLong = "0.1",
+                    UpdateBirthCoordinates = true, UpdateAltCoordinates = true
                 }).ToList(), importId, userId);
             }
 
@@ -70,13 +74,22 @@ public class CoordinateUpdateSqlTests
             Apply(20, 99, "66"); // Even a valid import ID cannot authorize another user.
             await AssertRows(52.8m, 0m);
 
+            using (var reset = verify.CreateCommand())
+            {
+                reset.CommandText = "UPDATE DNA.FTMPersonView SET Lat=0, Lng=0, AltLat=0, AltLong=0, LocationsCached=0 WHERE Id=101;";
+                await reset.ExecuteNonQueryAsync();
+            }
             await Task.WhenAll(Task.Run(() => Apply(10, 7, "53.1")), Task.Run(() => Apply(20, 8, "54.2")));
+            await AssertRows(53.1m, 54.2m);
+            // Repeating an update must not replace coordinates filled by an earlier operation.
+            Apply(10, 7, "66");
+            Apply(20, 8, "66");
             await AssertRows(53.1m, 54.2m);
 
             async Task AssertRows(decimal ownLatitude, decimal otherLatitude)
             {
                 using var query = verify.CreateCommand();
-                query.CommandText = "SELECT Id, Lat, Lng, AltLat, AltLong FROM DNA.FTMPersonView ORDER BY Id;";
+                query.CommandText = "SELECT Id, Lat, Lng, AltLat, AltLong, LocationsCached FROM DNA.FTMPersonView ORDER BY Id;";
                 await using var rows = await query.ExecuteReaderAsync();
                 var count = 0;
                 while (await rows.ReadAsync())
@@ -85,12 +98,22 @@ public class CoordinateUpdateSqlTests
                     var id = rows.GetInt32(0);
                     var expectedLatitude = id == 101 ? ownLatitude : id == 103 ? otherLatitude : 0m;
                     var updated = expectedLatitude != 0m;
-                    Assert.Equal(expectedLatitude, rows.GetDecimal(1));
-                    Assert.Equal(updated ? -0.4m : 0m, rows.GetDecimal(2));
-                    Assert.Equal(updated ? 51.5m : 0m, rows.GetDecimal(3));
-                    Assert.Equal(updated ? 0.1m : 0m, rows.GetDecimal(4));
+                    var expected = id switch
+                    {
+                        106 => (0m, 0m, 51m, 1m, true), // Explicit CSV zero coordinates are protected.
+                        107 => (52m, -1m, 51m, 1m, false), // Existing legacy coordinates, flag unset.
+                        108 => (52.8m, -0.4m, 51m, 1m, true), // Fill primary, preserve alternate.
+                        109 => (52m, -1m, 51.5m, 0.1m, false), // Preserve primary, fill alternate.
+                        110 => (0m, 12m, 51.5m, 0.1m, false), // A single zero is not a missing pair.
+                        _ => (expectedLatitude, updated ? -0.4m : 0m, updated ? 51.5m : 0m, updated ? 0.1m : 0m, updated)
+                    };
+                    Assert.Equal(expected.Item1, rows.GetDecimal(1));
+                    Assert.Equal(expected.Item2, rows.GetDecimal(2));
+                    Assert.Equal(expected.Item3, rows.GetDecimal(3));
+                    Assert.Equal(expected.Item4, rows.GetDecimal(4));
+                    Assert.Equal(expected.Item5, rows.GetBoolean(5));
                 }
-                Assert.Equal(5, count);
+                Assert.Equal(10, count);
             }
         }
         finally

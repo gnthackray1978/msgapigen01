@@ -3,6 +3,8 @@
 public class PersonLocation
 {
     public int Id { get; set; }
+    public bool NeedsPrimaryCoordinates { get; set; }
+    public bool NeedsAlternateCoordinates { get; set; }
 
     public string Location { get; set; } = string.Empty;
 

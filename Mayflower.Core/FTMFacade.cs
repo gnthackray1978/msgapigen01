@@ -147,7 +147,6 @@ namespace FTMContextNet
             
             var personPlaceCache = new PersonPlaceCache(persistedCacheRepository, persistedImportedCacheRepository, new PlaceNameFormatter());
             var placeCache = new PlaceLookupCache(placeRepository, new PlaceNameFormatter());
-            var placeLibCoordCache = new PlaceLibCoordCache(placeRepository, new PlaceNameFormatter());
           
             var gr = new GedRepository(_outputHandler, new GedParser(new NodeTypeCalculator()));
 
@@ -164,7 +163,7 @@ namespace FTMContextNet
                 return CommandResult;
             
             var service = new CreatePersonLocationsInCache(placeRepository, persistedImportedCacheRepository,
-                placeLibCoordCache,
+                () => new PlaceLibCoordCache(placeRepository, new PlaceNameFormatter()),
                 personPlaceCache,
                 placeCache,
                 new Auth(),

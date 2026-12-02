@@ -107,6 +107,7 @@ namespace Api
                 .AddTransient<IPersistedImportCacheRepository, PersistedImportCacheRepository>()
                 .AddTransient<IPersistedCacheRepository, PersistedCacheRepository>()
                 .AddTransient<IPlaceLibCoordCache, PlaceLibCoordCache>()
+                .AddTransient<Func<IPlaceLibCoordCache>>(provider => () => provider.GetRequiredService<IPlaceLibCoordCache>())
                 .AddTransient<IPlaceLookupCache, PlaceLookupCache>()
                 .AddTransient<IPlaceRepository, PlaceRepository>()
                 .AddGraphQLServer()

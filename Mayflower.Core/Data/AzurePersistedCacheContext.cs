@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
+using System.Globalization;
 using System.Linq;
 using ConfigHelper;
 using FTMContextNet.Domain.Entities.Persistent.Cache;
@@ -218,7 +219,8 @@ public partial class AzurePersistedCacheContext : DbContext, IPersistedCacheCont
     {
         ArgumentOutOfRangeException.ThrowIfNegative(importId);
         ArgumentOutOfRangeException.ThrowIfNegative(userId);
-        if (dataset.Count == 0) return;
+        var updates = dataset.Where(row => row.UpdateBirthCoordinates || row.UpdateAltCoordinates).ToList();
+        if (updates.Count == 0) return;
 
         using var connection = new SqlConnection(_configObj.MSGGenDB01);
         connection.Open();
@@ -226,18 +228,22 @@ public partial class AzurePersistedCacheContext : DbContext, IPersistedCacheCont
         // Connection-local staging prevents concurrent users/imports from sharing update rows.
         using var command = connection.CreateCommand();
         command.CommandText = """
-            SELECT TOP (0) [Id], [Lat] AS [BirthLat], [Lng] AS [BirthLong], [AltLat], [AltLong]
+            SELECT TOP (0) [Id], [Lat] AS [BirthLat], [Lng] AS [BirthLong], [AltLat], [AltLong],
+                CAST(0 AS bit) AS [UpdateBirthCoordinates], CAST(0 AS bit) AS [UpdateAltCoordinates]
             INTO #PersonLocationUpdates FROM [DNA].[FTMPersonView];
             """;
         command.ExecuteNonQuery();
 
-        using var dt = new DataTable();
+        using var dt = new DataTable { Locale = CultureInfo.InvariantCulture };
         command.CommandText = "SELECT TOP (0) * FROM #PersonLocationUpdates;";
         using (var reader = command.ExecuteReader()) dt.Load(reader);
 
-        foreach (var row in dataset)
+        foreach (var row in updates)
         {
-            dt.Rows.Add(row.Id, row.BirthLat, row.BirthLong, row.AltLat, row.AltLong);
+            dt.Rows.Add(row.Id,
+                row.UpdateBirthCoordinates ? row.BirthLat : "0", row.UpdateBirthCoordinates ? row.BirthLong : "0",
+                row.UpdateAltCoordinates ? row.AltLat : "0", row.UpdateAltCoordinates ? row.AltLong : "0",
+                row.UpdateBirthCoordinates, row.UpdateAltCoordinates);
         }
 
         using (SqlBulkCopy bulkcopy = new SqlBulkCopy(connection))
@@ -249,6 +255,8 @@ public partial class AzurePersistedCacheContext : DbContext, IPersistedCacheCont
             bulkcopy.ColumnMappings.Add("BirthLong", "BirthLong");
             bulkcopy.ColumnMappings.Add("AltLat", "AltLat");
             bulkcopy.ColumnMappings.Add("AltLong", "AltLong");
+            bulkcopy.ColumnMappings.Add("UpdateBirthCoordinates", "UpdateBirthCoordinates");
+            bulkcopy.ColumnMappings.Add("UpdateAltCoordinates", "UpdateAltCoordinates");
 
             bulkcopy.WriteToServer(dt);
         }
@@ -256,11 +264,20 @@ public partial class AzurePersistedCacheContext : DbContext, IPersistedCacheCont
         command.CommandTimeout = 300;
         command.CommandText = """
             UPDATE person
-            SET [Lat] = staged.[BirthLat], [Lng] = staged.[BirthLong],
-                [AltLat] = staged.[AltLat], [AltLong] = staged.[AltLong]
+            SET [Lat] = CASE WHEN eligible.[Birth] = 1 THEN staged.[BirthLat] ELSE person.[Lat] END,
+                [Lng] = CASE WHEN eligible.[Birth] = 1 THEN staged.[BirthLong] ELSE person.[Lng] END,
+                [AltLat] = CASE WHEN eligible.[Alternate] = 1 THEN staged.[AltLat] ELSE person.[AltLat] END,
+                [AltLong] = CASE WHEN eligible.[Alternate] = 1 THEN staged.[AltLong] ELSE person.[AltLong] END,
+                [LocationsCached] = CASE WHEN eligible.[Birth] = 1 THEN 1 ELSE person.[LocationsCached] END
             FROM [DNA].[FTMPersonView] AS person
             JOIN #PersonLocationUpdates AS staged ON person.[Id] = staged.[Id]
-            WHERE person.[ImportId] = @importId AND person.[UserId] = @userId;
+            CROSS APPLY (SELECT
+                CASE WHEN staged.[UpdateBirthCoordinates] = 1 AND person.[LocationsCached] = 0
+                    AND person.[Lat] = 0 AND person.[Lng] = 0 THEN 1 ELSE 0 END AS [Birth],
+                CASE WHEN staged.[UpdateAltCoordinates] = 1 AND person.[AltLat] = 0 AND person.[AltLong] = 0
+                    THEN 1 ELSE 0 END AS [Alternate]) AS eligible
+            WHERE person.[ImportId] = @importId AND person.[UserId] = @userId
+                AND (eligible.[Birth] = 1 OR eligible.[Alternate] = 1);
             """;
         command.Parameters.Add("@importId", SqlDbType.Int).Value = importId;
         command.Parameters.Add("@userId", SqlDbType.Int).Value = userId;

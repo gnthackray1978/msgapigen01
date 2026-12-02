@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using FTMContextNet.Data.Repositories.GedImports;
@@ -49,69 +50,62 @@ public class UpdatePersonLocations : IRequestHandler<UpdatePersonLocationsComman
     private void Execute(int importId, int userId)
     {
         var locations = _persistedCacheRepository.GetPersonMapLocations(importId, userId);
+        _ilog.WriteLine("UpdatePersonLocations: " + locations.Count + " locations", 2);
+        if (locations.Count == 0)
+        {
+            _persistedImportCacheRepository.SetCCProcessed(importId, userId);
+            return;
+        }
 
         var placeCache = new PlaceLookupCache(_placeRepository, new PlaceNameFormatter());
 
         placeCache.Load();
 
-        _ilog.WriteLine("UpdatePersonLocations: " + locations.Count + " locations", 2);
-
-        int count = 0;
-
-        List<PlaceLocationDto> locationstp = new List<PlaceLocationDto>();
+        var updates = new List<PlaceLocationDto>();
 
         foreach (var location in locations)
         {
-            var match = placeCache.Search(location.Location);
-
-            if (match != null)
+            var update = new PlaceLocationDto { Id = location.Id };
+            if (location.NeedsPrimaryCoordinates && TryCoordinates(placeCache.Search(location.Location), out var lat, out var lng))
             {
-                location.Lat = match.Lat;
-                location.Lng = match.Lng;
+                update.UpdateBirthCoordinates = true;
+                update.BirthLat = lat.ToString(CultureInfo.InvariantCulture);
+                update.BirthLong = lng.ToString(CultureInfo.InvariantCulture);
             }
 
-            match = placeCache.Search(location.AltLocation);
-
-            if (match != null)
+            if (location.NeedsAlternateCoordinates && TryCoordinates(placeCache.Search(location.AltLocation), out var altLat, out var altLng))
             {
-                location.AltLat = match.Lat;
-                location.AltLng = match.Lng;
+                update.UpdateAltCoordinates = true;
+                update.AltLat = altLat.ToString(CultureInfo.InvariantCulture);
+                update.AltLong = altLng.ToString(CultureInfo.InvariantCulture);
             }
 
-            if (location.Lat != "" || location.AltLat != "")
-            {
-                count++;
-              //  _persistedCacheRepository.UpdatePersons(location.Id, location.Lat, location.Lng, location.AltLat,
-              //      location.AltLng);
-
-              var idx = locationstp.FindIndex(f => f.Id == location.Id);
-
-              if (idx == -1)
-              {
-                  locationstp.Add(new PlaceLocationDto()
-                  {
-                      Id = location.Id,
-                      BirthLat = location.Lat,
-                      AltLat = location.AltLat,
-                      AltLong = location.AltLng,
-                      BirthLong = location.Lng
-                  });
-              }
-            }
+            if (update.UpdateBirthCoordinates || update.UpdateAltCoordinates) updates.Add(update);
         }
 
         var timer = new Stopwatch();
         timer.Start();
         
-        _persistedCacheRepository.BulkUpdatePersons(locationstp, importId, userId);
+        if (updates.Count > 0)
+            _persistedCacheRepository.BulkUpdatePersons(updates, importId, userId);
 
         timer.Stop();
 
         _ilog.WriteLine("Time taken: " + timer.Elapsed.ToString(@"m\:ss\.fff"),2);
      
-        _ilog.WriteLine("found " + count + "locations", 2);
+        _ilog.WriteLine("found " + updates.Count + " locations", 2);
 
         _persistedImportCacheRepository.SetCCProcessed(importId, userId);
+    }
+
+    private static bool TryCoordinates(PlaceLookup? match, out decimal lat, out decimal lng)
+    {
+        lat = lng = 0;
+        const NumberStyles style = NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint
+            | NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite;
+        return match != null
+            && decimal.TryParse(match.Lat, style, CultureInfo.InvariantCulture, out lat) && lat is >= -90 and <= 90
+            && decimal.TryParse(match.Lng, style, CultureInfo.InvariantCulture, out lng) && lng is >= -180 and <= 180;
     }
 
     public async Task<CommandResult> Handle(UpdatePersonLocationsCommand request, CancellationToken cancellationToken)
