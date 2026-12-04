@@ -40,6 +40,7 @@ public class ApiEndpointTests
             ("GET", "info/people"), ("GET", "info/places"), ("GET", "info/gedfiles"),
             ("POST", "data/persons/locations"), ("PUT", "data/persons/locations"),
             ("POST", "data/persons/add"), ("POST", "data/dupes"), ("POST", "data/persons/csv"),
+            ("GET", "data/persons/csv/imports"), ("PUT", "data/persons/csv/{importId:int}"),
             ("POST", "exports/drive/duplicates/preview"),
             ("GET", "trees/ancestry-links"), ("GET", "trees/ancestry-links/imports"),
             ("POST", "trees/ancestry-links/preview"), ("POST", "trees/ancestry-links/apply"),
@@ -69,7 +70,8 @@ public class ApiEndpointTests
             endpoint.RoutePattern.RawText?.Trim('/').StartsWith("graphql", StringComparison.OrdinalIgnoreCase) == true);
 
         foreach (var endpoint in endpoints.Where(e => e.RoutePattern.RawText?.StartsWith("exports/drive") == true
-            || e.RoutePattern.RawText?.StartsWith("trees/ancestry-links") == true))
+            || e.RoutePattern.RawText?.StartsWith("trees/ancestry-links") == true
+            || e.RoutePattern.RawText is "data/persons/csv/imports" or "data/persons/csv/{importId:int}"))
         {
             var anonymous = endpoint.Metadata.GetMetadata<Microsoft.AspNetCore.Authorization.IAllowAnonymous>() != null;
             Assert.Equal(endpoint.RoutePattern.RawText is "exports/drive/config" or "exports/drive/connection/callback", anonymous);

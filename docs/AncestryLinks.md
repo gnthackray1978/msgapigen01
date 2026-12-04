@@ -24,4 +24,6 @@ Run `Mayflower.Core/Data/Sql/20261204_AddTreeRecordAncestryLink.sql` against eac
 
 Restart MSGAPI after deploying, then refresh the website. The endpoints at `/trees/ancestry-links` use the website sign-in and the existing `DriveExport` website-client and user mapping configuration. A connected Google Drive is not required. Links are read and written through owner-scoped endpoints; the legacy public GraphQL tree query does not expose them.
 
-Saved links belong to their tree records. Deleting an import also deletes its tree records and links.
+Use **Update existing CSV** on the control panel to replace an existing import while keeping its tree IDs and links, even when the filename changes. Missing subtrees become inactive and retain their links for when they return. See [CSV updates](CsvUpdates.md).
+
+When a separate new import is created instead, the importer also carries a saved link forward for the same filename/user and an identical subtree name if all nonempty previous links agree. That fallback depends on retaining the previous import; it does not replace people or prevent duplicate imports.
