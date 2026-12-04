@@ -560,13 +560,13 @@ namespace MSGSharedData.Data.Services
 
                 if (!a.TreeRecordMapGroup.Any(w => EF.Functions.Like(w.GroupName, $"%{searchParams.TreeName}%")))
                 {
-                    unpaged = (IQueryable<TreeRecord>)a.TreeRecord
+                    unpaged = (IQueryable<TreeRecord>)a.TreeRecord.Where(tree => tree.IsActive)
                         .WhereIfName(searchParams.TreeName)
                         .TreeRecSortIf(searchParams.SortColumn, searchParams.SortOrder);
                 }
                 else
                 {
-                    unpaged = (IQueryable<TreeRecord>)a.TreeRecord
+                    unpaged = (IQueryable<TreeRecord>)a.TreeRecord.Where(tree => tree.IsActive)
                         .Where(s => treeIdsQuery.Contains(s.Id))
                         .TreeRecSortIf(searchParams.SortColumn, searchParams.SortOrder);
                 }

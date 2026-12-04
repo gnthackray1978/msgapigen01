@@ -283,7 +283,7 @@ namespace FTMContextNet.Data.Repositories.TreeAnalysis
                 PersonViewCount = pCount,
                 OriginMappingCount = originsCount,
                 DupeEntryCount = _persistedCacheContext.DupeEntries.Count(),
-                TreeRecordCount = _persistedCacheContext.TreeRecord.Count()
+                TreeRecordCount = _persistedCacheContext.TreeRecord.Count(tree => tree.IsActive)
             };
         }
 

@@ -139,6 +139,8 @@ namespace Api
             builder.Services.AddControllers();
             builder.Services.AddTransient<PersonCsvImporter>();
             builder.Services.AddDriveExports(builder.Configuration, builder.Environment);
+            builder.Services.AddSingleton<Api.AncestryLinks.IAncestryLinkStore, Api.AncestryLinks.SqlAncestryLinkStore>();
+            builder.Services.AddSingleton<Api.AncestryLinks.AncestryLinkService>();
 
             return builder;
         }

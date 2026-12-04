@@ -43,6 +43,8 @@ namespace FTMContextNet.Domain.Entities.Persistent.Cache
 
         public bool Located { get; set; }
 
+        public bool IsActive { get; set; } = true;
+
         public int ImportId { get; set; }
 
         public int UserId { get; set; }
@@ -59,6 +61,7 @@ namespace FTMContextNet.Domain.Entities.Persistent.Cache
                 hash = hash * 23 + Name.GetHashCode();
                 hash = hash * 23 + CM.GetHashCode();
                 hash = hash * 23 + Located.GetHashCode();
+                hash = hash * 23 + IsActive.GetHashCode();
                 hash = hash * 23 + ImportId.GetHashCode();
                 hash = hash * 23 + UserId.GetHashCode();
                 return hash;
@@ -75,6 +78,7 @@ namespace FTMContextNet.Domain.Entities.Persistent.Cache
             if (this.Name != other.Name) return false;
             if (this.CM != other.CM) return false;
             if (this.Located != other.Located) return false;
+            if (this.IsActive != other.IsActive) return false;
             if (this.ImportId != other.ImportId) return false;
             if (this.UserId != other.UserId) return false;
 

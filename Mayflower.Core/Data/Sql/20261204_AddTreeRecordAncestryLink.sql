@@ -1,0 +1,7 @@
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+
+IF COL_LENGTH(N'DNA.TreeRecord', N'AncestryLink') IS NULL
+    ALTER TABLE [DNA].[TreeRecord] ADD [AncestryLink] nvarchar(500) NULL;
+
+COMMIT TRANSACTION;
