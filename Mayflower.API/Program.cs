@@ -141,6 +141,7 @@ namespace Api
             builder.Services.AddDriveExports(builder.Configuration, builder.Environment);
             builder.Services.AddSingleton<Api.AncestryLinks.IAncestryLinkStore, Api.AncestryLinks.SqlAncestryLinkStore>();
             builder.Services.AddSingleton<Api.AncestryLinks.AncestryLinkService>();
+            builder.Services.AddSingleton<Api.TreeWorkspace.SqlTreeWorkspace>();
 
             return builder;
         }

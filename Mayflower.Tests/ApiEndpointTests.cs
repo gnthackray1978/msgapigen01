@@ -44,6 +44,13 @@ public class ApiEndpointTests
             ("POST", "exports/drive/duplicates/preview"),
             ("GET", "trees/ancestry-links"), ("GET", "trees/ancestry-links/imports"),
             ("POST", "trees/ancestry-links/preview"), ("POST", "trees/ancestry-links/apply"),
+            ("GET", "trees/workspace"), ("GET", "trees/workspace/reference"),
+            ("GET", "trees/workspace/{treeId:int}"), ("GET", "trees/workspace/segments"),
+            ("PUT", "trees/workspace/{treeId:int}/notes"),
+            ("POST", "trees/workspace/groups"), ("PUT", "trees/workspace/groups/{groupId:int}"),
+            ("DELETE", "trees/workspace/groups/{groupId:int}"), ("PUT", "trees/workspace/{treeId:int}/groups/{groupId:int}"),
+            ("POST", "trees/workspace/{treeId:int}/segments"), ("PUT", "trees/workspace/{treeId:int}/segments/{segmentId:int}"),
+            ("DELETE", "trees/workspace/{treeId:int}/segments/{segmentId:int}"),
             ("POST", "exports/drive/duplicates/sample"),
             ("POST", "exports/drive/duplicates/results"), ("POST", "exports/drive/duplicates/import"),
             ("GET", "geocode"), ("PUT", "geocode"), ("POST", "geocode"),
@@ -71,6 +78,7 @@ public class ApiEndpointTests
 
         foreach (var endpoint in endpoints.Where(e => e.RoutePattern.RawText?.StartsWith("exports/drive") == true
             || e.RoutePattern.RawText?.StartsWith("trees/ancestry-links") == true
+            || e.RoutePattern.RawText?.StartsWith("trees/workspace") == true
             || e.RoutePattern.RawText is "data/persons/csv/imports" or "data/persons/csv/{importId:int}"))
         {
             var anonymous = endpoint.Metadata.GetMetadata<Microsoft.AspNetCore.Authorization.IAllowAnonymous>() != null;

@@ -84,6 +84,10 @@ public class PersonCsvImporterTests
                 schema.CommandText = ActiveMigration();
                 await schema.ExecuteNonQueryAsync();
                 await schema.ExecuteNonQueryAsync();
+                schema.CommandText = TreeWorkspaceTests.Migration();
+                await schema.ExecuteNonQueryAsync();
+                schema.CommandText = TreeWorkspaceTests.NotesMigration();
+                await schema.ExecuteNonQueryAsync();
             }
             var config = new Mock<IMSGConfigHelper>();
             config.SetupGet(c => c.MSGGenDB01).Returns(connectionString);
@@ -200,6 +204,15 @@ public class PersonCsvImporterTests
                 INSERT INTO DNA.Relationships VALUES (1,{updating.ImportId},7),(2,{first.ImportId},7),(3,{differentOwner.ImportId},8);
                 INSERT INTO DNA.PersonOrigins VALUES (1,{updating.ImportId},7),(2,{first.ImportId},7),(3,{differentOwner.ImportId},8);
                 """);
+            var workspace = new Api.TreeWorkspace.SqlTreeWorkspace(config.Object);
+            await workspace.SaveNotes(7,(int)keepId,"Keep this research\nAcross CSV updates",default);
+            await workspace.SaveNotes(7,(int)missingId,"Retain while inactive",default);
+            var research = await workspace.SaveGroup(7,null,"Stable research","#123456",default);
+            await workspace.SetMembership(7,(int)keepId,research.Id,true,default);
+            await workspace.SetMembership(7,(int)missingId,research.Id,true,default);
+            var dna = new Api.TreeWorkspace.SegmentInput(1,1000000,2000000,10,"GRCh37","Unassigned");
+            var keepSegment = await workspace.SaveSegment(7,(int)keepId,null,dna,default);
+            var missingSegment = await workspace.SaveSegment(7,(int)missingId,null,dna,default);
             var replacement = Header + Person(90, "Child", "Keep", 91, 92) + Person(91, "Father", "Keep", 0, 0)
                 + Person(92, "Mother", "Keep", 0, 0) + Person(90, "New", "Added", 0, 0);
             var updated = await Upload(replacement, "updated-name.csv", replaceImportId: updating.ImportId);
@@ -216,6 +229,12 @@ public class PersonCsvImporterTests
                 """));
             Assert.Equal(1, await Scalar($"SELECT COUNT_BIG(*) FROM DNA.TreeRecord WHERE Id={keepId} AND IsActive=1 AND PersonCount=3 AND CM=12 AND Located=1 AND Origin='Lincolnshire' AND AncestryLink IS NOT NULL"));
             Assert.Equal(1, await Scalar($"SELECT COUNT_BIG(*) FROM DNA.TreeRecord WHERE Id={missingId} AND IsActive=0 AND PersonCount=0 AND AncestryLink IS NOT NULL"));
+            Assert.Equal(new[]{research.Id},(await workspace.Snapshot(7,true,default)).Trees.Single(t=>t.Id==keepId).GroupIds);
+            Assert.Equal(keepSegment.Id,Assert.Single((await workspace.Detail(7,(int)keepId,default)).Segments).Id);
+            Assert.Equal("Keep this research\nAcross CSV updates",(await workspace.Detail(7,(int)keepId,default)).Notes);
+            Assert.Equal("Retain while inactive",(await workspace.Detail(7,(int)missingId,default)).Notes);
+            Assert.DoesNotContain(await workspace.Map(7,null,false,default),s=>s.Id==missingSegment.Id);
+            Assert.Contains(await workspace.Map(7,null,true,default),s=>s.Id==missingSegment.Id);
             Assert.Equal(2, await Scalar($"SELECT COUNT_BIG(*) FROM DNA.TreeRecordMapGroup WHERE ImportId={updating.ImportId} AND GroupId=100000 AND GroupName='Interested in these'"));
             Assert.Equal(3, await Scalar($"SELECT COUNT_BIG(*) FROM DNA.TreeRecordMapGroup WHERE ImportId={updating.ImportId} AND GroupName='updated-name.csv'"));
             Assert.Equal(1, await Scalar($"SELECT COUNT_BIG(*) FROM DNA.TreeImport WHERE Id={updating.ImportId} AND FileName='updated-name.csv' AND Selected=1 AND DupesProcessed IS NULL AND MissingLocationsProcessed IS NULL AND GeocodingProcessed IS NULL AND CCProcessed IS NULL AND PersonsProcessed IS NOT NULL"));
@@ -251,6 +270,9 @@ public class PersonCsvImporterTests
             var returned = await Upload(Header + Person(42,tree:"Missing",fatherId:0,motherId:0), "returned.csv", replaceImportId:updating.ImportId);
             Assert.Equal(1, returned.ReactivatedTrees); Assert.Equal(0, returned.NewTrees); Assert.Equal(2, returned.InactiveTrees);
             Assert.Equal(1, await Scalar($"SELECT COUNT_BIG(*) FROM DNA.TreeRecord WHERE Id={missingId} AND IsActive=1 AND PersonCount=1 AND AncestryLink IS NOT NULL"));
+            Assert.Equal(new[]{research.Id},(await workspace.Snapshot(7,true,default)).Trees.Single(t=>t.Id==missingId).GroupIds);
+            Assert.Contains(await workspace.Map(7,null,false,default),s=>s.Id==missingSegment.Id);
+            Assert.Equal("Retain while inactive",(await workspace.Detail(7,(int)missingId,default)).Notes);
             Assert.Equal(2, await Scalar($"SELECT COUNT_BIG(*) FROM DNA.TreeRecordMapGroup WHERE GroupId=100000 AND ImportId={updating.ImportId}"));
             await Execute($"INSERT INTO DNA.TreeRecord (Id,Name,Origin,PersonCount,CM,Located,ImportId,UserId) VALUES (100000,'Missing','',1,0,0,{updating.ImportId},7);");
             var ambiguous = await Assert.ThrowsAsync<CsvUpdateException>(() => Upload(replacement,replaceImportId:updating.ImportId));
